@@ -106,11 +106,17 @@
         <span id="boilerTemp">Ładowanie...</span> °C
       </div>
       <div id="pumpStatus" class="pump-status">Sprawdzanie statusu pompy...</div>
+      <p id="lastUpdate" style="text-align: center; margin-top: 20px;">Ostatnia Aktualizacja: Ładowanie...</p>
     </div>
     <script>
       let protocol = window.location.toString().startsWith('https') ? 'wss://' : 'ws://';
 
       const ws = new WebSocket(protocol + window.location.host);
+
+      /**
+       * @type {Date}
+       */
+      let lastUpdateDate = null;
 
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
@@ -118,6 +124,7 @@
         // Update temperatures
         document.getElementById('furnaceTemp').textContent = data.furnaceTemperature;
         document.getElementById('boilerTemp').textContent = data.boilerTemperature;
+        lastUpdateDate = new Date(data.lastUpdateDate);
 
         // Update pump status
         const pumpStatusElement = document.getElementById('pumpStatus');
@@ -131,6 +138,20 @@
           pumpStatusElement.classList.remove('on');
         }
       };
+
+      function updateLastUpdateText() {
+        if (!lastUpdateDate) return;
+        
+        const now = new Date();
+        const diffInSeconds = Math.floor((now - lastUpdateDate) / 1000);
+        const minutesAgo = Math.floor(diffInSeconds / 60);
+        const secondsAgo = diffInSeconds % 60;
+
+        const lastUpdateElement = document.getElementById('lastUpdate');
+        lastUpdateElement.textContent = `Ostatnia aktualizacja: ${minutesAgo} minut i ${secondsAgo} sekund temu`;
+      }
+
+      setInterval(updateLastUpdateText, 1000);
 
       ws.onopen = () => {
         console.log('Connected to WebSocket');
