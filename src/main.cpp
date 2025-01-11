@@ -95,13 +95,6 @@ void loop() {
         isBacklightOn = false;
     }
 
-    if (millis() - lastWifiAttemptTime > WIFI_INFO_INTERVAL) {
-        float furnaceTemperatureC = furnaceSensors.getTempCByIndex(0);
-        float boilerTemperatureC = boilerSensors.getTempCByIndex(0);
-        sendInfoThroughWifi(furnaceTemperatureC, boilerTemperatureC);
-        lastWifiAttemptTime = millis();
-    }
-
     furnaceSensors.requestTemperatures();
     boilerSensors.requestTemperatures();
     const float furnaceTemperatureC = furnaceSensors.getTempCByIndex(0);
@@ -113,6 +106,11 @@ void loop() {
     }
 
     lcdPrint(furnaceTemperatureC, boilerTemperatureC);
+
+    if (millis() - lastWifiAttemptTime > WIFI_INFO_INTERVAL) {
+        sendInfoThroughWifi(furnaceTemperatureC, boilerTemperatureC);
+        lastWifiAttemptTime = millis();
+    }
 
     // if the temperature is out of range, turn off the relay:
     if (furnaceTemperatureC <= MIN_TEMPERATURE || furnaceTemperatureC >= MAX_TEMPERATURE) {
