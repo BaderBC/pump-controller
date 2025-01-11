@@ -26,7 +26,7 @@
 #define WIFI_INFO_INTERVAL 60000
 #define SSID "FiberPro.pl--K-2162_1"
 #define PASSWORD "REDACTED"
-#define SERVER_URL "https://bstrama.com/boiler"
+#define SERVER_URL "https://boiler.bstrama.com/"
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 OneWire oneWireFurnace(THERMOMETER_FURNACE_PIN);
