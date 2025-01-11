@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Temperature na żywo</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Arial', sans-serif;
+        background-color: #f4f4f4;
+        color: #333;
+        padding: 20px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #444;
+        margin-bottom: 30px;
+        font-size: 2rem;
+      }
+
+      .temp-container {
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .temp {
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+      }
+
+      .temp:last-child {
+        border-bottom: none;
+      }
+
+      span {
+        font-weight: bold;
+        color: #333;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 15px;
+        }
+
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        .temp-container {
+          padding: 15px;
+        }
+
+        .temp {
+          font-size: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Temperatura na żywo</h1>
+    <div class="temp-container">
+      <div class="temp">
+        <p>Temperatura pieca:&nbsp;&nbsp;</p>
+        <span id="furnaceTemp">Ładowanie...</span> °C
+      </div>
+      <div class="temp">
+        <p>Temperatura boilera:</p>
+        <span id="boilerTemp">Ładowanie...</span> °C
+      </div>
+    </div>
+    <script defer>
+      const protocol = window.location.toString().startsWith('https') ? 'wss://' : 'ws://';
+
+      const ws = new WebSocket(protocol + window.location.host);
+
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        document.getElementById('furnaceTemp').textContent = data.furnaceTemperature;
+        document.getElementById('boilerTemp').textContent = data.boilerTemperature;
+      };
+
+      ws.onopen = () => {
+        console.log('Connected to WebSocket');
+      };
+
+      ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+      };
+    </script>
+  </body>
+</html>
+
