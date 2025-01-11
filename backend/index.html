@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Temperature na żywo</title>
+    <title>Temperatura na żywo</title>
     <style>
       * {
         box-sizing: border-box;
@@ -48,9 +48,26 @@
         border-bottom: none;
       }
 
-      span {
+      .pump-status {
+        text-align: center;
+        font-size: 1.2rem;
         font-weight: bold;
         color: #333;
+        margin-top: 20px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background-color: #fafafa;
+      }
+
+      .pump-status.on {
+        color: #fff;
+        background-color: #28a745;
+      }
+
+      .pump-status.off {
+        color: #fff;
+        background-color: #dc3545;
       }
 
       @media (max-width: 600px) {
@@ -69,6 +86,11 @@
         .temp {
           font-size: 1rem;
         }
+
+        .pump-status {
+          font-size: 1rem;
+          margin-top: 15px;
+        }
       }
     </style>
   </head>
@@ -83,16 +105,31 @@
         <p>Temperatura boilera:</p>
         <span id="boilerTemp">Ładowanie...</span> °C
       </div>
+      <div id="pumpStatus" class="pump-status">Sprawdzanie statusu pompy...</div>
     </div>
-    <script defer>
-      const protocol = window.location.toString().startsWith('https') ? 'wss://' : 'ws://';
+    <script>
+      let protocol = window.location.toString().startsWith('https') ? 'wss://' : 'ws://';
 
       const ws = new WebSocket(protocol + window.location.host);
 
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
+
+        // Update temperatures
         document.getElementById('furnaceTemp').textContent = data.furnaceTemperature;
         document.getElementById('boilerTemp').textContent = data.boilerTemperature;
+
+        // Update pump status
+        const pumpStatusElement = document.getElementById('pumpStatus');
+        if (data.isPumpOn) {
+          pumpStatusElement.textContent = 'Pompa włączona';
+          pumpStatusElement.classList.add('on');
+          pumpStatusElement.classList.remove('off');
+        } else {
+          pumpStatusElement.textContent = 'Pompa wyłączona';
+          pumpStatusElement.classList.add('off');
+          pumpStatusElement.classList.remove('on');
+        }
       };
 
       ws.onopen = () => {

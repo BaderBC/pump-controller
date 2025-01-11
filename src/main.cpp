@@ -16,7 +16,7 @@
 #define LCD_SDA_PIN 21
 #define LCD_SCL_PIN 22
 
-#define BACKLIGHT_TIMEOUT_MS 15000
+#define BACKLIGHT_TIMEOUT_MS 60000
 #define MIN_TEMPERATURE 25
 #define MAX_TEMPERATURE 90
 #define TEMP_HYSTERESIS_ON 4
@@ -24,9 +24,14 @@
 
 #define CONNECTION_TIMEOUT 15000
 #define WIFI_INFO_INTERVAL 60000
-#define SSID "FiberPro.pl--K-2162_1"
-#define PASSWORD "REDACTED"
 #define SERVER_URL "https://boiler.bstrama.com/"
+
+#define SSID1 "FiberPro.pl--K-2162_1"
+#define PASSWORD1 "REDACTED"
+
+#define SSID2 "Garbatel"
+#define PASSWORD2 "REDACTED"
+
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 OneWire oneWireFurnace(THERMOMETER_FURNACE_PIN);
@@ -45,7 +50,9 @@ void setRelayOn(bool state);
 
 void lcdPrint(float furnaceTemperatureC, float boilerTemperatureC);
 
-void sendInfoThroughWifi(float furnaceTemperatureC, float boilerTemperatureC);
+void sendInfoThroughWifi(float furnaceTemperatureC, float boilerTemperatureC, bool isPumpOn = false);
+
+void connectToBestNetwork();
 
 void setup() {
     Serial.begin(115200);
@@ -64,14 +71,9 @@ void setup() {
     lcd.setCursor(0, 1);
     lcd.print("Boiler: ....C  F");
 
-    WiFi.begin(SSID, PASSWORD);
+    connectToBestNetwork();
 
-    long int connectionStartMillis = millis();
-    while (WiFi.status() != WL_CONNECTED && millis() - connectionStartMillis < CONNECTION_TIMEOUT) {
-        delay(500);
-        Serial.println("Connecting to WiFi...");
-    }
-
+    ArduinoOTA.setPort(3232);
     ArduinoOTA.begin();
 }
 
@@ -108,7 +110,7 @@ void loop() {
     lcdPrint(furnaceTemperatureC, boilerTemperatureC);
 
     if (millis() - lastWifiAttemptTime > WIFI_INFO_INTERVAL) {
-        sendInfoThroughWifi(furnaceTemperatureC, boilerTemperatureC);
+        sendInfoThroughWifi(furnaceTemperatureC, boilerTemperatureC, isRelayOn);
         lastWifiAttemptTime = millis();
     }
 
@@ -165,10 +167,56 @@ void lcdPrint(const float furnaceTemperatureC, const float boilerTemperatureC) {
     }
 }
 
+int getNetworkRSSI(const char* ssid) {
+    const int n = WiFi.scanNetworks();
+    for (int i = 0; i < n; i++) {
+        if (WiFi.SSID(i) == ssid
+        ) {
+            return WiFi.RSSI(i);
+        }
+    }
+    return -100;
+}
+
+// Function to connect to the best network based on RSSI
+void connectToBestNetwork() {
+    const int rssi1 = getNetworkRSSI(SSID1);
+    const int rssi2 = getNetworkRSSI(SSID2);
+
+    Serial.print("RSSI for Network1: ");
+    Serial.println(rssi1);
+    Serial.print("RSSI for Network2: ");
+    Serial.println(rssi2);
+
+    // Connect to the network with the stronger signal
+    if (rssi1 > rssi2 && rssi1 > -80) {
+        Serial.println("Connecting to Network1...");
+        WiFi.begin(SSID1, PASSWORD1);
+    }
+    else if (rssi2 > rssi1 && rssi2 > -80) {
+        Serial.println("Connecting to Network2...");
+        WiFi.begin(SSID2, PASSWORD2);
+    }
+    else {
+        // Wi-Fi isn't that important, so we can afford to wait for a better signal
+        Serial.println("Neither network is strong enough, aborting...");
+        return;
+    }
+
+    const unsigned long int connectionStartMillis = millis();
+
+    while (WiFi.status() != WL_CONNECTED && millis() - connectionStartMillis < CONNECTION_TIMEOUT) {
+        delay(1000);
+        Serial.println("Connecting to Wi-Fi...");
+    }
+
+    Serial.println("Connected to Wi-Fi!");
+}
+
 float lastWifiInfoFurnaceTemp = -1;
 float lastWifiInfoBoilerTemp = -1;
 
-void sendInfoThroughWifi(const float furnaceTemperatureC, const float boilerTemperatureC) {
+void sendInfoThroughWifi(const float furnaceTemperatureC, const float boilerTemperatureC, const bool isPumpOn) {
     if (furnaceTemperatureC == lastWifiInfoFurnaceTemp && boilerTemperatureC == lastWifiInfoBoilerTemp) {
         return;
     }
@@ -177,7 +225,8 @@ void sendInfoThroughWifi(const float furnaceTemperatureC, const float boilerTemp
 
     HTTPClient http;
     String postData = "{\"furnaceTemperature\":" + String(furnaceTemperatureC, 1) +
-                      ",\"boilerTemperature\":" + String(boilerTemperatureC, 1) + "}";
+                      ",\"boilerTemperature\":" + String(boilerTemperatureC, 1) +
+                      ",\"isPumpOn\":" + String(isPumpOn) + "}";
 
     http.begin(SERVER_URL);
     http.addHeader("Content-Type", "application/json");

@@ -10,6 +10,7 @@ app.use(bodyParser.json());
 
 let furnaceTemperature: number | null = null;
 let boilerTemperature: number | null = null;
+let isPumpOn: boolean | null = null;
 
 // WebSocket server setup
 const wss = new Server({ noServer: true });
@@ -21,6 +22,7 @@ wss.on('connection', (ws) => {
         JSON.stringify({
           furnaceTemperature,
           boilerTemperature,
+          isPumpOn,
         })
       );
     }
@@ -37,10 +39,12 @@ wss.on('connection', (ws) => {
 app.post('/', (req, res) => {
   furnaceTemperature = req.body.furnaceTemperature;
   boilerTemperature = req.body.boilerTemperature;
+  isPumpOn = req.body.isPumpOn;
 
   if (typeof furnaceTemperature === 'number' && typeof boilerTemperature === 'number') {
     console.log(`Furnace Temperature: ${furnaceTemperature}C`);
     console.log(`Boiler Temperature: ${boilerTemperature}C`);
+    console.log(`Pump status: ${isPumpOn? "on": "off"}`);
 
     res.status(200).send('Data received successfully');
   } else {
