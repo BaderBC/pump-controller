@@ -22,7 +22,7 @@ unsigned long lastWifiAttemptTime = millis();
     while (true) {
         // if the button is pressed, wait for a second before checking again:
         if(isButtonPressed()) {
-            vTaskDelay(1000 / portTICK_PERIOD_MS);
+            vTaskDelay(500 / portTICK_PERIOD_MS);
         }
         vTaskDelay(100 / portTICK_PERIOD_MS);
     }
@@ -84,11 +84,13 @@ void setup() {
     lcd.setCursor(0, 1);
     lcd.print("Boiler: ....C  F");
 
+    xTaskCreate(buttonPressTask, "monitorButtonPress", 2048, nullptr, 4, nullptr);
+
     connectToBestNetwork();
+    otaSetup();
 
     xTaskCreate(restartDeviceTask, "restartDevice", 2048, nullptr, 6, nullptr);
     xTaskCreate(scanTemperatureTask, "monitorTemperature", 4096, nullptr, 5, nullptr);
-    xTaskCreate(buttonPressTask, "monitorButtonPress", 2048, nullptr, 4, nullptr);
     xTaskCreate(lcdPrintTask, "lcdPrint", 3072, nullptr, 3, nullptr);
     xTaskCreate(sendInfoThroughWifiTask, "sendInfoThroughWifi", 8192, nullptr, 2, nullptr);
     xTaskCreate(connectToNetworkIfDisconnectedTask, "connectToNetworkIfDisconnected", 2048, nullptr, 1, nullptr);
