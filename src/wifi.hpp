@@ -1,0 +1,13 @@
+#pragma once
+
+#define SSID1 "FiberPro.pl--K-2162_1"
+#define PASSWORD1 "REDACTED"
+#define CONNECTION_TIMEOUT 15000
+
+#define SERVER_URL "https://boiler.bstrama.com/"
+
+#define SSID2 "Garbatel"
+#define PASSWORD2 "REDACTED"
+
+void connectToBestNetwork();
+void sendInfoThroughWifi();

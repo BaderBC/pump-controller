@@ -1,0 +1,59 @@
+#include <Arduino.h>
+#include <DallasTemperature.h>
+#include <OneWire.h>
+
+#include "./state.hpp"
+#include "./temperature.hpp"
+
+OneWire oneWireFurnace(THERMOMETER_FURNACE_PIN);
+OneWire oneWireBoiler(THERMOMETER_BOILER_PIN);
+
+DallasTemperature furnaceSensors(&oneWireFurnace);
+DallasTemperature boilerSensors(&oneWireBoiler);
+
+
+void setupSensors() {
+    furnaceSensors.begin();
+    Serial.println("DS18B20 Temperature Sensors Initialized.");
+    boilerSensors.begin();
+    Serial.println("DS18B20 Temperature Sensors Initialized.");
+}
+
+void scanTemperature() {
+    furnaceSensors.requestTemperatures();
+    boilerSensors.requestTemperatures();
+    const float uncheckedFurnaceTemperatureC = furnaceSensors.getTempCByIndex(0);
+    const float uncheckedBoilerTemperatureC = boilerSensors.getTempCByIndex(0);
+
+    if (uncheckedFurnaceTemperatureC == DEVICE_DISCONNECTED_C || uncheckedBoilerTemperatureC == DEVICE_DISCONNECTED_C) {
+        Serial.println("Error: Could not read temperature from sensors.");
+        return;
+    }
+    // After ensuring that the temperature is valid, we can update the global variables:
+    furnaceTemperatureC = uncheckedFurnaceTemperatureC;
+    boilerTemperatureC = uncheckedBoilerTemperatureC;
+
+    // if the temperature is out of range, turn off the relay:
+    if (furnaceTemperatureC <= MIN_TEMPERATURE || furnaceTemperatureC >= MAX_TEMPERATURE) {
+        setRelayOn(false);
+        return;
+    }
+
+    const float temperatureDifference = furnaceTemperatureC - boilerTemperatureC;
+    if (temperatureDifference >= TEMP_HYSTERESIS_ON) {
+        setRelayOn(true);
+    }
+    else if (temperatureDifference <= TEMP_HYSTERESIS_OFF) {
+        setRelayOn(false);
+    }
+}
+
+void setRelayOn(const bool state) {
+    isRelayOn = state;
+    if (state) {
+        digitalWrite(RELAY_PIN, LOW);
+    }
+    else {
+        digitalWrite(RELAY_PIN, HIGH);
+    }
+}
