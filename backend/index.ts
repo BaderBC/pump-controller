@@ -48,9 +48,7 @@ app.post('/', (req, res) => {
     lastUpdateDate = Date.now();
 
     if (typeof furnaceTemperature === 'number' && typeof boilerTemperature === 'number') {
-        console.log(`Furnace Temperature: ${furnaceTemperature}C`);
-        console.log(`Boiler Temperature: ${boilerTemperature}C`);
-        console.log(`Pump status: ${isPumpOn ? "on" : "off"}`);
+	console.log('\n\nreq.body:', req.body);
 
         res.status(200).send('Data received successfully');
     } else {
