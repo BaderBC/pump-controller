@@ -7,10 +7,6 @@
 #include "./lcd.hpp"
 #include "./temperature.hpp"
 
-#define WIFI_INFO_INTERVAL 60000
-
-unsigned long lastWifiAttemptTime = millis();
-
 [[noreturn]] void scanTemperatureTask(void *pvParameters) {
     while (true) {
         scanTemperature();
@@ -22,7 +18,7 @@ unsigned long lastWifiAttemptTime = millis();
     while (true) {
         // if the button is pressed, wait for a second before checking again:
         if(isButtonPressed()) {
-            vTaskDelay(500 / portTICK_PERIOD_MS);
+            vTaskDelay(250 / portTICK_PERIOD_MS);
         }
         vTaskDelay(100 / portTICK_PERIOD_MS);
     }
@@ -37,10 +33,7 @@ unsigned long lastWifiAttemptTime = millis();
 
 [[noreturn]] void sendInfoThroughWifiTask(void *pvParameters) {
     while (true) {
-        if (millis() - lastWifiAttemptTime > WIFI_INFO_INTERVAL) {
-            sendInfoThroughWifi();
-            lastWifiAttemptTime = millis();
-        }
+        sendInfoThroughWifi();
         vTaskDelay(5000 / portTICK_PERIOD_MS);
     }
 }
@@ -50,15 +43,21 @@ unsigned long lastWifiAttemptTime = millis();
         if (WiFiClass::status() != WL_CONNECTED) {
             WiFi.disconnect();
             connectToBestNetwork();
+
+            // Wait for connection with a 30s timeout
+            unsigned long startAttemptTime = millis();
+            while (WiFi.status() != WL_CONNECTED && millis() - startAttemptTime < 30000) {
+                vTaskDelay(500 / portTICK_PERIOD_MS);  // Check every 500ms
+            }
         }
         vTaskDelay(5000 / portTICK_PERIOD_MS);
     }
 }
 
-// restart the device every 6 hours to prevent memory leaks (only if pump is down):
+// restart the device every 1 hour to prevent memory leaks (only if pump is down):
 [[noreturn]] void restartDeviceTask(void *pvParameters) {
     while (true) {
-        vTaskDelay(6 * 3600 * 1000 / portTICK_PERIOD_MS);
+        vTaskDelay(3600 * 1000 / portTICK_PERIOD_MS);
         if(!isRelayOn) ESP.restart();
     }
 }
