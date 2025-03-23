@@ -12,6 +12,7 @@ let furnaceTemperature: number | null = null;
 let boilerTemperature: number | null = null;
 let isPumpOn: boolean | null = null;
 let lastUpdateDate: number | null = null;
+let deviceVersion: string | null = null;
 
 // WebSocket server setup
 const wss = new Server({noServer: true});
@@ -25,6 +26,7 @@ wss.on('connection', (ws) => {
                     boilerTemperature,
                     lastUpdateDate,
                     isPumpOn,
+		    deviceVersion,
                 })
             );
         }
@@ -42,6 +44,7 @@ app.post('/', (req, res) => {
     furnaceTemperature = req.body.furnaceTemperature;
     boilerTemperature = req.body.boilerTemperature;
     isPumpOn = req.body.isPumpOn;
+    deviceVersion = req.body.deviceVersion;
     lastUpdateDate = Date.now();
 
     if (typeof furnaceTemperature === 'number' && typeof boilerTemperature === 'number') {

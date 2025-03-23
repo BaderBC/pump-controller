@@ -16,6 +16,9 @@
         background-color: #f4f4f4;
         color: #333;
         padding: 20px;
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
       }
 
       h1 {
@@ -70,6 +73,17 @@
         background-color: #dc3545;
       }
 
+      footer {
+	width: 100%;
+        text-align: center;
+        margin-top: 20px;
+        color: #777;
+        font-size: 0.9rem;
+	position: absolute;
+	bottom: 0;
+	margin-bottom: 1em;
+      }
+
       @media (max-width: 600px) {
         body {
           padding: 15px;
@@ -91,6 +105,10 @@
           font-size: 1rem;
           margin-top: 15px;
         }
+
+        footer {
+          font-size: 0.8rem;
+        }
       }
     </style>
   </head>
@@ -108,6 +126,7 @@
       <div id="pumpStatus" class="pump-status">Sprawdzanie statusu pompy...</div>
       <p id="lastUpdate" style="text-align: center; margin-top: 20px;">Ostatnia Aktualizacja: Ładowanie...</p>
     </div>
+    <footer id="versionInfo">Wersja: Ładowanie...</footer>
     <script>
       let protocol = window.location.toString().startsWith('https') ? 'wss://' : 'ws://';
 
@@ -137,6 +156,11 @@
           pumpStatusElement.classList.add('off');
           pumpStatusElement.classList.remove('on');
         }
+
+        // Update device version in footer
+        if (data.deviceVersion) {
+          document.getElementById('versionInfo').textContent = `Wersja: v${data.deviceVersion}`;
+        }
       };
 
       function updateLastUpdateText() {
@@ -163,4 +187,3 @@
     </script>
   </body>
 </html>
-
