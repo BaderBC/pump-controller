@@ -65,7 +65,7 @@ void sendInfoThroughWifi() {
     const String postData = "{\"furnaceTemperature\":" + String(furnaceTemperatureC, 1) +
                             ",\"boilerTemperature\":" + String(boilerTemperatureC, 1) +
                             ",\"isPumpOn\":" + String(isRelayOn) +
-                            ",\"deviceVersion:\":\"" + DEVICE_VERSION + "\"}";
+                            ",\"deviceVersion\":\"" + DEVICE_VERSION + "\"}";
 
     http.begin(SERVER_URL);
     http.addHeader("Content-Type", "application/json");
