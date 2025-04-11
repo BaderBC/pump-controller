@@ -58,7 +58,7 @@
 [[noreturn]] void restartDeviceTask(void *pvParameters) {
     while (true) {
         vTaskDelay(3600 * 1000 / portTICK_PERIOD_MS);
-        if(!isRelayOn) ESP.restart();
+        ESP.restart();
     }
 }
 
@@ -83,17 +83,19 @@ void setup() {
     lcd.setCursor(0, 1);
     lcd.print("Boiler: ....C  F");
 
-    xTaskCreate(buttonPressTask, "monitorButtonPress", 2048, nullptr, 4, nullptr);
+    // CORE 0:
+    xTaskCreatePinnedToCore(buttonPressTask, "monitorButtonPress", 4096, nullptr, 0, nullptr, 0);
+    xTaskCreatePinnedToCore(restartDeviceTask, "restartDevice", 4096, nullptr, 1, nullptr, 0);
 
     connectToBestNetwork();
     otaSetup();
 
-    xTaskCreate(restartDeviceTask, "restartDevice", 2048, nullptr, 6, nullptr);
-    xTaskCreate(scanTemperatureTask, "monitorTemperature", 4096, nullptr, 5, nullptr);
-    xTaskCreate(lcdPrintTask, "lcdPrint", 3072, nullptr, 3, nullptr);
-    xTaskCreate(sendInfoThroughWifiTask, "sendInfoThroughWifi", 8192, nullptr, 2, nullptr);
-    xTaskCreate(connectToNetworkIfDisconnectedTask, "connectToNetworkIfDisconnected", 2048, nullptr, 1, nullptr);
-    xTaskCreate(webServerTask, "webServer", 8192, nullptr, 0, nullptr);
+    // CORE 1:
+    xTaskCreatePinnedToCore(scanTemperatureTask, "monitorTemperature", 4096, nullptr, 5, nullptr, 1);
+    xTaskCreatePinnedToCore(lcdPrintTask, "lcdPrint", 3072, nullptr, 3, nullptr, 1);
+    xTaskCreatePinnedToCore(sendInfoThroughWifiTask, "sendInfoThroughWifi", 8192, nullptr, 2, nullptr, 1);
+    xTaskCreatePinnedToCore(connectToNetworkIfDisconnectedTask, "connectToNetworkIfDisconnected", 2048, nullptr, 1, nullptr, 1);
+    xTaskCreatePinnedToCore(webServerTask, "webServer", 8192, nullptr, 0, nullptr, 1);
 }
 
 void loop() {}
