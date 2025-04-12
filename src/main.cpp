@@ -7,6 +7,8 @@
 #include "./lcd.hpp"
 #include "./temperature.hpp"
 
+SemaphoreHandle_t wifiMutex;
+
 [[noreturn]] void scanTemperatureTask(void *pvParameters) {
     while (true) {
         scanTemperature();
@@ -33,22 +35,27 @@
 
 [[noreturn]] void sendInfoThroughWifiTask(void *pvParameters) {
     while (true) {
-        sendInfoThroughWifi();
+        if (xSemaphoreTake(wifiMutex, pdMS_TO_TICKS(1000))) {
+            sendInfoThroughWifi();
+            xSemaphoreGive(wifiMutex);
+        }
         vTaskDelay(5000 / portTICK_PERIOD_MS);
     }
 }
 
 [[noreturn]] void connectToNetworkIfDisconnectedTask(void *pvParameters) {
     while (true) {
-        if (WiFiClass::status() != WL_CONNECTED) {
-            WiFi.disconnect();
-            connectToBestNetwork();
+        if (xSemaphoreTake(wifiMutex, pdMS_TO_TICKS(2000))) {
+            if (WiFiClass::status() != WL_CONNECTED) {
+                WiFi.disconnect();
+                connectToBestNetwork();
 
-            // Wait for connection with a 30s timeout
-            unsigned long startAttemptTime = millis();
-            while (WiFi.status() != WL_CONNECTED && millis() - startAttemptTime < 30000) {
-                vTaskDelay(500 / portTICK_PERIOD_MS);  // Check every 500ms
+                unsigned long startAttemptTime = millis();
+                while (WiFi.status() != WL_CONNECTED && millis() - startAttemptTime < 30000) {
+                    vTaskDelay(500 / portTICK_PERIOD_MS);
+                }
             }
+            xSemaphoreGive(wifiMutex);
         }
         vTaskDelay(5000 / portTICK_PERIOD_MS);
     }
@@ -64,13 +71,18 @@
 
 [[noreturn]] void webServerTask(void *pvParameters) {
     while (true) {
-        webServer.handleClient();
+        if (xSemaphoreTake(wifiMutex, pdMS_TO_TICKS(50))) {
+            webServer.handleClient();
+            xSemaphoreGive(wifiMutex);
+        }
         vTaskDelay(10 / portTICK_PERIOD_MS);
     }
 }
 
 void setup() {
     Serial.begin(115200);
+
+    wifiMutex = xSemaphoreCreateMutex();
 
     pinMode(RELAY_PIN, OUTPUT);
     setRelayOn(false);
@@ -87,8 +99,11 @@ void setup() {
     xTaskCreatePinnedToCore(buttonPressTask, "monitorButtonPress", 4096, nullptr, 0, nullptr, 0);
     xTaskCreatePinnedToCore(restartDeviceTask, "restartDevice", 4096, nullptr, 1, nullptr, 0);
 
-    connectToBestNetwork();
-    otaSetup();
+    if (xSemaphoreTake(wifiMutex, pdMS_TO_TICKS(5000))) {
+        connectToBestNetwork();
+        otaSetup();
+        xSemaphoreGive(wifiMutex);
+    }
 
     // CORE 1:
     xTaskCreatePinnedToCore(scanTemperatureTask, "monitorTemperature", 4096, nullptr, 5, nullptr, 1);
