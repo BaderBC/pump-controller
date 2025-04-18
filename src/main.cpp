@@ -75,7 +75,7 @@ SemaphoreHandle_t wifiMutex;
             webServer.handleClient();
             xSemaphoreGive(wifiMutex);
         }
-        vTaskDelay(10 / portTICK_PERIOD_MS);
+        vTaskDelay(pdMS_TO_TICKS(1));
     }
 }
 
@@ -107,10 +107,10 @@ void setup() {
 
     // CORE 1:
     xTaskCreatePinnedToCore(scanTemperatureTask, "monitorTemperature", 4096, nullptr, 5, nullptr, 1);
+    xTaskCreatePinnedToCore(connectToNetworkIfDisconnectedTask, "connectToNetworkIfDisconnected", 2048, nullptr, 4, nullptr, 1);
     xTaskCreatePinnedToCore(lcdPrintTask, "lcdPrint", 3072, nullptr, 3, nullptr, 1);
-    xTaskCreatePinnedToCore(sendInfoThroughWifiTask, "sendInfoThroughWifi", 8192, nullptr, 2, nullptr, 1);
-    xTaskCreatePinnedToCore(connectToNetworkIfDisconnectedTask, "connectToNetworkIfDisconnected", 2048, nullptr, 1, nullptr, 1);
-    xTaskCreatePinnedToCore(webServerTask, "webServer", 8192, nullptr, 0, nullptr, 1);
+    xTaskCreatePinnedToCore(webServerTask, "webServer", 8192, nullptr, 2, nullptr, 1);
+    xTaskCreatePinnedToCore(sendInfoThroughWifiTask, "sendInfoThroughWifi", 8192, nullptr, 1, nullptr, 1);
 }
 
 void loop() {}
