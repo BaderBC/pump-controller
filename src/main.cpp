@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
+#include "esp_task_wdt.h"
 
 #include "./state.hpp"
 #include "./ota.hpp"
@@ -13,6 +14,7 @@ SemaphoreHandle_t wifiMutex;
     while (true) {
         scanTemperature();
         vTaskDelay(1000 / portTICK_PERIOD_MS);
+        esp_task_wdt_reset();
     }
 }
 
@@ -23,6 +25,7 @@ SemaphoreHandle_t wifiMutex;
             vTaskDelay(250 / portTICK_PERIOD_MS);
         }
         vTaskDelay(100 / portTICK_PERIOD_MS);
+        esp_task_wdt_reset();
     }
 }
 
@@ -50,7 +53,7 @@ SemaphoreHandle_t wifiMutex;
                 WiFi.disconnect();
                 connectToBestNetwork();
 
-                unsigned long startAttemptTime = millis();
+                const unsigned long startAttemptTime = millis();
                 while (WiFi.status() != WL_CONNECTED && millis() - startAttemptTime < 30000) {
                     vTaskDelay(500 / portTICK_PERIOD_MS);
                 }
@@ -94,6 +97,9 @@ void setup() {
     lcd.print("Piec:   ....C  O");
     lcd.setCursor(0, 1);
     lcd.print("Boiler: ....C  F");
+
+    esp_task_wdt_init(5, true);
+    esp_task_wdt_delete(nullptr);
 
     // CORE 0:
     xTaskCreatePinnedToCore(buttonPressTask, "monitorButtonPress", 4096, nullptr, 0, nullptr, 0);

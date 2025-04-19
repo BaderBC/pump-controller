@@ -4,7 +4,7 @@
 
 WebServer webServer(80);
 
-const char uploadPage[] PROGMEM = R"rawliteral(
+constexpr char uploadPage[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
 <html>
 <head>
