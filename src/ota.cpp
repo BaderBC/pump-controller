@@ -13,7 +13,7 @@ constexpr char uploadPage[] PROGMEM = R"rawliteral(
 <body>
     <h2>ESP32 Firmware Update</h2>
     <form method="POST" action="/update" enctype="multipart/form-data">
-        <input type="file" name="firmware">
+        <input type="file" name="firmware" accept=".bin">
         <input type="submit" value="Upload">
     </form>
 </body>
