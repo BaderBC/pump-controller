@@ -12,4 +12,4 @@
 
 void setupSensors();
 void scanTemperature();
-void setRelayOn(bool state);
+void setRelayState(bool enableRelay);

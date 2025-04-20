@@ -65,7 +65,7 @@ SemaphoreHandle_t wifiMutex;
 }
 
 // restart the device every 1 hour to prevent memory leaks (only if pump is down):
-[[noreturn]] void restartDeviceTask(void *pvParameters) {
+void restartDeviceTask(void *pvParameters) {
     // if the device was restarted by the watchdog, it means that the watchdog
     // is working properly, so we should not restart the device manually:
     // In the future, delete this task or replace condition with `true` statement
@@ -91,7 +91,9 @@ void setup() {
     wifiMutex = xSemaphoreCreateMutex();
 
     pinMode(RELAY_PIN, OUTPUT);
-    setRelayOn(false);
+
+    // by default enable to so the hysteresis won't prevent the relay from turning on at startup
+    setRelayState(true);
 
     setupSensors();
 
@@ -99,7 +101,7 @@ void setup() {
     lcd.setCursor(0, 0);
     lcd.print("Piec:   ....C  O");
     lcd.setCursor(0, 1);
-    lcd.print("Boiler: ....C  F");
+    lcd.print("Boiler: ....C  N");
 
     const esp_reset_reason_t restartReason = esp_reset_reason();
     wasRestartedByWatchdog = restartReason == ESP_RST_TASK_WDT || restartReason == ESP_RST_WDT;

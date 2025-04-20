@@ -35,22 +35,22 @@ void scanTemperature() {
 
     // if the temperature is out of range, turn off the relay:
     if (furnaceTemperatureC <= MIN_TEMPERATURE || furnaceTemperatureC >= MAX_TEMPERATURE) {
-        setRelayOn(false);
+        setRelayState(false);
         return;
     }
 
     const float temperatureDifference = furnaceTemperatureC - boilerTemperatureC;
     if (temperatureDifference >= TEMP_HYSTERESIS_ON) {
-        setRelayOn(true);
+        setRelayState(true);
     }
     else if (temperatureDifference <= TEMP_HYSTERESIS_OFF) {
-        setRelayOn(false);
+        setRelayState(false);
     }
 }
 
-void setRelayOn(const bool state) {
-    isRelayOn = state;
-    if (state) {
+void setRelayState(const bool enableRelay) {
+    isRelayOn = enableRelay;
+    if (enableRelay) {
         digitalWrite(RELAY_PIN, LOW);
     }
     else {
