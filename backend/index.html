@@ -132,6 +132,24 @@
     </div>
     <footer id="versionInfo">Wersja: Ładowanie...</footer>
     <script>
+      function conjugation(number, singular, plural, plural_genitive) {
+	number = Math.abs(number);
+
+	if (number === 1) return singular;
+
+	const rest10 = number % 10;
+	const rest100 = number % 100;
+	if (rest10 > 4 || rest10 < 2 || (rest100 < 15 && rest100 > 11)) return plural_genitive;
+
+	return plural;
+      }
+      function conjugationMinutes(number) {
+	return conjugation(number, 'minuta', 'minuty', 'minut')
+      }
+      function conjugationSeconds(number) {
+	return conjugation(number, 'sekunda', 'sekundy', 'sekund')
+      }
+
       let protocol = window.location.toString().startsWith("https")
         ? "wss://"
         : "ws://";
@@ -181,7 +199,7 @@
         const secondsAgo = diffInSeconds % 60;
 
         const lastUpdateElement = document.getElementById("lastUpdate");
-        lastUpdateElement.textContent = `Ostatnia aktualizacja: ${minutesAgo} minut i ${secondsAgo} sekund temu`;
+	      lastUpdateElement.textContent = `Ostatnia aktualizacja: ${minutesAgo} ${conjugationMinutes(minutesAgo)} i ${secondsAgo} ${conjugationSeconds(secondsAgo)} temu`;
       }
 
       setInterval(updateLastUpdateText, 1000);
