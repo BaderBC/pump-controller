@@ -1,32 +1,26 @@
 import express from 'express';
 import bodyParser from 'body-parser';
 import path from 'path';
-import {Server} from 'ws';
+import { Server } from 'ws';
 
 const app = express();
 const port = 3000;
 
 app.use(bodyParser.json());
 
-let furnaceTemperature: number | null = null;
-let boilerTemperature: number | null = null;
-let isPumpOn: boolean | null = null;
-let lastUpdateDate: number | null = null;
-let deviceVersion: string | null = null;
+let lastUpdateDate = Date.now();
+let statusInfo: any = {};
 
 // WebSocket server setup
-const wss = new Server({noServer: true});
+const wss = new Server({ noServer: true });
 
 wss.on('connection', (ws) => {
     const sendData = () => {
-        if (furnaceTemperature !== null && boilerTemperature !== null) {
+        if (statusInfo.furnaceTemperature !== null && statusInfo.boilerTemperature !== null) {
             ws.send(
                 JSON.stringify({
-                    furnaceTemperature,
-                    boilerTemperature,
                     lastUpdateDate,
-                    isPumpOn,
-		    deviceVersion,
+                    ...statusInfo,
                 })
             );
         }
@@ -41,14 +35,11 @@ wss.on('connection', (ws) => {
 
 // POST endpoint to receive data
 app.post('/', (req, res) => {
-    furnaceTemperature = req.body.furnaceTemperature;
-    boilerTemperature = req.body.boilerTemperature;
-    isPumpOn = req.body.isPumpOn;
-    deviceVersion = req.body.deviceVersion;
+    statusInfo = req.body;
     lastUpdateDate = Date.now();
 
-    if (typeof furnaceTemperature === 'number' && typeof boilerTemperature === 'number') {
-	console.log('\n\nreq.body:', req.body);
+    if (typeof statusInfo.furnaceTemperature === 'number' && typeof statusInfo.boilerTemperature === 'number') {
+        console.log('\n\nreq.body:', req.body);
 
         res.status(200).send('Data received successfully');
     } else {

@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <HTTPClient.h>
 #include <WiFi.h>
+#include <ArduinoJson.h>
 
 #include "state.hpp"
 #include "wifi.hpp"
@@ -62,10 +63,16 @@ void sendInfoThroughWifi() {
     lastWifiInfoBoilerTemp = boilerTemperatureC;
 
     HTTPClient http;
-    const String postData = "{\"furnaceTemperature\":" + String(furnaceTemperatureC, 1) +
-                            ",\"boilerTemperature\":" + String(boilerTemperatureC, 1) +
-                            ",\"isPumpOn\":" + String(isRelayOn) +
-                            ",\"deviceVersion\":\"" + DEVICE_VERSION + "\"}";
+    JsonDocument postDataJson;
+
+    postDataJson["furnaceTemperature"] = furnaceTemperatureC;
+    postDataJson["boilerTemperature"] = boilerTemperatureC;
+    postDataJson["isPumpOn"] = isRelayOn;
+    postDataJson["deviceVersion"] = DEVICE_VERSION;
+    postDataJson["wasRestartedByWatchdog"] = wasRestartedByWatchdog;
+
+    String postData;
+    serializeJson(postDataJson, postData);
 
     http.begin(SERVER_URL);
     http.addHeader("Content-Type", "application/json");

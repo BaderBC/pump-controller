@@ -98,6 +98,9 @@ void setup() {
     lcd.setCursor(0, 1);
     lcd.print("Boiler: ....C  F");
 
+    const esp_reset_reason_t restartReason = esp_reset_reason();
+    wasRestartedByWatchdog = restartReason == ESP_RST_TASK_WDT || restartReason == ESP_RST_WDT;
+
     esp_task_wdt_init(5, true);
     esp_task_wdt_delete(nullptr);
 

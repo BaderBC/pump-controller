@@ -9,7 +9,7 @@
 #define SSID2 "Garbatel"
 #define PASSWORD2 "REDACTED"
 
-#define DEVICE_VERSION "1.0.3"
+#define DEVICE_VERSION "1.0.4"
 
 void connectToBestNetwork();
 void sendInfoThroughWifi();
