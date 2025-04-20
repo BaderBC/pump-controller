@@ -66,7 +66,10 @@ SemaphoreHandle_t wifiMutex;
 
 // restart the device every 1 hour to prevent memory leaks (only if pump is down):
 [[noreturn]] void restartDeviceTask(void *pvParameters) {
-    while (true) {
+    // if the device was restarted by the watchdog, it means that the watchdog
+    // is working properly, so we should not restart the device manually:
+    // In the future, delete this task or replace condition with `true` statement
+    while (!wasRestartedByWatchdog) {
         vTaskDelay(3600 * 1000 / portTICK_PERIOD_MS);
         ESP.restart();
     }
