@@ -13,6 +13,7 @@ let statusInfo: any = {};
 
 // WebSocket server setup
 const wss = new Server({ noServer: true });
+let spreadStatusInfoFuncs: (() => void)[] = [];
 
 wss.on('connection', (ws) => {
     const sendData = () => {
@@ -26,10 +27,11 @@ wss.on('connection', (ws) => {
         }
     };
 
-    const interval = setInterval(sendData, 1000);
+    spreadStatusInfoFuncs.push(sendData);
+    sendData(); // Send data when connected
 
     ws.on('close', () => {
-        clearInterval(interval);
+        spreadStatusInfoFuncs = spreadStatusInfoFuncs.filter(f => f !== sendData);
     });
 });
 
@@ -42,6 +44,9 @@ app.post('/', (req, res) => {
         console.log('\n\nreq.body:', req.body);
 
         res.status(200).send('Data received successfully');
+
+        // send info to all connected devices
+        spreadStatusInfoFuncs.forEach(f => f());
     } else {
         res.status(400).send('Invalid data');
     }
