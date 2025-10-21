@@ -48,19 +48,6 @@ async function cleanFile() {
   await fs.writeFile(LOGS_FILE, today + '\n');
 }
 
-// Add new log entry
-export async function addLog(data: any) {
-  if (await needsCleaning()) {
-    await cleanFile();
-  }
-  
-  const logEntry = JSON.stringify({
-    timestamp: Date.now(),
-    ...data
-  });
-  
-  await fs.appendFile(LOGS_FILE, logEntry + '\n');
-}
 
 // Get all logs for today
 export async function GET(request: NextRequest) {

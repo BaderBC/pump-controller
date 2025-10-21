@@ -1,14 +1,10 @@
-let lastUpdateDate = Date.now();
-let statusInfo: any = {};
-let spreadStatusInfoFuncs: (() => void)[] = [];
+import { getStatusInfo, getLastUpdateDate, addSpreadStatusInfoFunc, removeSpreadStatusInfoFunc } from '@/lib/websocket-state';
 
-// Helper functions to update the shared state
-export function updateStatusInfo(newData: any) {
-  Object.assign(statusInfo, newData);
-}
-
-export function updateLastUpdateDate() {
-  lastUpdateDate = Date.now();
+export async function GET() {
+  const headers = new Headers();
+  headers.set('Connection', 'Upgrade');
+  headers.set('Upgrade', 'websocket');
+  return new Response('Upgrade Required', { status: 426, headers });
 }
 
 export function UPGRADE(
@@ -17,6 +13,9 @@ export function UPGRADE(
   console.log('WebSocket client connected');
 
   const sendData = () => {
+    const statusInfo = getStatusInfo();
+    const lastUpdateDate = getLastUpdateDate();
+    
     if (statusInfo.furnaceTemperature !== null && statusInfo.boilerTemperature !== null) {
       client.send(
         JSON.stringify({
@@ -27,14 +26,11 @@ export function UPGRADE(
     }
   };
 
-  spreadStatusInfoFuncs.push(sendData);
+  addSpreadStatusInfoFunc(sendData);
   sendData(); // Send data when connected
 
   client.on('close', () => {
     console.log('WebSocket client disconnected');
-    spreadStatusInfoFuncs = spreadStatusInfoFuncs.filter(f => f !== sendData);
+    removeSpreadStatusInfoFunc(sendData);
   });
 }
-
-// Export functions to be used by the API route
-export { statusInfo, lastUpdateDate, spreadStatusInfoFuncs };

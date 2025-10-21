@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { updateStatusInfo, updateLastUpdateDate, spreadStatusInfoFuncs } from './ws/route';
-import { addLog } from './logs/route';
+import { updateStatusInfo, updateLastUpdateDate, getSpreadStatusInfoFuncs } from '@/lib/websocket-state';
+import { addLog } from '@/lib/logs';
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
       console.log('\n\nreq.body:', body);
 
       // Send info to all connected WebSocket clients
-      spreadStatusInfoFuncs.forEach(f => f());
+      getSpreadStatusInfoFuncs().forEach(f => f());
 
       // Log the data
       await addLog(body);
