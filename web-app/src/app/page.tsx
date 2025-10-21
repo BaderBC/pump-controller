@@ -79,7 +79,7 @@ export default function Home() {
     <div style={{
       boxSizing: 'border-box',
       margin: 0,
-      padding: '20px',
+      padding: 0,
       fontFamily: 'Arial, sans-serif',
       backgroundColor: '#f4f4f4',
       color: '#333',
