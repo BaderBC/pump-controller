@@ -7,8 +7,8 @@
 
 #define MIN_TEMPERATURE 25
 #define MAX_TEMPERATURE 90
-#define TEMP_HYSTERESIS_ON 4
-#define TEMP_HYSTERESIS_OFF (-2)
+#define TEMP_HYSTERESIS_ON 1
+#define TEMP_HYSTERESIS_OFF (-0.5)
 
 void setupSensors();
 void scanTemperature();
