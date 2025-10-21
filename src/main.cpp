@@ -49,7 +49,7 @@ SemaphoreHandle_t wifiMutex;
 [[noreturn]] void connectToNetworkIfDisconnectedTask(void *pvParameters) {
     while (true) {
         if (xSemaphoreTake(wifiMutex, pdMS_TO_TICKS(2000))) {
-            if (WiFiClass::status() != WL_CONNECTED) {
+            if (WiFi.status() != WL_CONNECTED) {
                 WiFi.disconnect();
                 connectToBestNetwork();
 
@@ -106,7 +106,12 @@ void setup() {
     const esp_reset_reason_t restartReason = esp_reset_reason();
     wasRestartedByWatchdog = restartReason == ESP_RST_TASK_WDT || restartReason == ESP_RST_WDT;
 
-    esp_task_wdt_init(5, true);
+    esp_task_wdt_config_t wdt_config = {
+        .timeout_ms = 10000, // 10 seconds
+        .idle_core_mask = (1 << 0) | (1 << 1), // Watchdog for both cores
+        .trigger_panic = true, // Trigger panic on watchdog timeout
+    };
+    esp_task_wdt_init(&wdt_config);
     esp_task_wdt_delete(nullptr);
 
     // CORE 0:

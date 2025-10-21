@@ -183,10 +183,11 @@
           pumpStatusElement.classList.remove("on");
         }
 
-        // Update device version in footer
+        // Update device version and IP in footer
         if (data.deviceVersion) {
+          const ipText = data.localIP ? ` | IP: ${data.localIP}` : '';
           document.getElementById("versionInfo").textContent =
-            `Wersja: v${data.deviceVersion}`;
+            `Wersja: v${data.deviceVersion}${ipText}`;
         }
       };
 

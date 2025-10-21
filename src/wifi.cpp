@@ -44,7 +44,7 @@ void connectToBestNetwork() {
 
     const unsigned long int connectionStartMillis = millis();
 
-    while (WiFiClass::status() != WL_CONNECTED && millis() - connectionStartMillis < CONNECTION_TIMEOUT) {
+    while (WiFi.status() != WL_CONNECTED && millis() - connectionStartMillis < CONNECTION_TIMEOUT) {
         delay(1000);
         Serial.println("Connecting to Wi-Fi...");
     }
@@ -70,6 +70,7 @@ void sendInfoThroughWifi() {
     postDataJson["isPumpOn"] = isRelayOn;
     postDataJson["deviceVersion"] = DEVICE_VERSION;
     postDataJson["wasRestartedByWatchdog"] = wasRestartedByWatchdog;
+    postDataJson["localIP"] = WiFi.localIP().toString();
 
     String postData;
     serializeJson(postDataJson, postData);
