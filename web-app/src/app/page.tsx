@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import { TemperatureChart } from '@/components/temperature-chart';
+import { useWebSocket } from '@/hooks/useWebSocket';
 
 export default function Home() {
+  const { logs, isConnected } = useWebSocket();
   const [furnaceTemp, setFurnaceTemp] = useState('Ładowanie...');
   const [boilerTemp, setBoilerTemp] = useState('Ładowanie...');
   const [pumpStatus, setPumpStatus] = useState('Sprawdzanie statusu pompy...');
@@ -40,57 +43,46 @@ export default function Home() {
 
     const interval = setInterval(updateLastUpdateText, 1000);
 
-    let protocol = window.location.toString().startsWith("https") ? "wss://" : "ws://";
-    const ws = new WebSocket(protocol + window.location.host + '/api/ws');
+    return () => {
+      clearInterval(interval);
+    };
+  }, []);
 
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
+  // Update display when logs change
+  useEffect(() => {
+    if (logs.length > 0) {
+      const latestLog = logs[0]; // Most recent log
       
-      if (data.furnaceTemperature !== undefined && data.boilerTemperature !== undefined) {
-        setFurnaceTemp(data.furnaceTemperature.toFixed(1));
-        setBoilerTemp(data.boilerTemperature.toFixed(1));
-        const newDate = new Date(data.lastUpdateDate);
-        setLastUpdateDate(newDate);
-        lastUpdateDateRef.current = newDate;
-      }
+      setFurnaceTemp(latestLog.furnaceTemperature.toFixed(1));
+      setBoilerTemp(latestLog.boilerTemperature.toFixed(1));
+      
+      const newDate = new Date(latestLog.timestamp);
+      setLastUpdateDate(newDate);
+      lastUpdateDateRef.current = newDate;
 
-      if (data.isPumpOn !== undefined) {
-        if (data.isPumpOn) {
+      if (latestLog.isPumpOn !== undefined) {
+        if (latestLog.isPumpOn) {
           setPumpStatus("Pompa włączona");
         } else {
           setPumpStatus("Pompa wyłączona");
         }
       }
 
-      if (data.deviceVersion) {
-        const ipText = data.localIP ? ` | IP: ${data.localIP}` : '';
-        setVersionInfo(`Wersja: v${data.deviceVersion}${ipText}`);
+      if (latestLog.deviceVersion) {
+        const ipText = latestLog.localIP ? ` | IP: ${latestLog.localIP}` : '';
+        setVersionInfo(`Wersja: v${latestLog.deviceVersion}${ipText}`);
       }
-    };
-
-    ws.onopen = () => {
-      console.log("Connected to WebSocket");
-    };
-
-    ws.onerror = (error) => {
-      console.error("WebSocket error:", error);
-    };
-
-    return () => {
-      clearInterval(interval);
-      ws.close();
-    };
-  }, []); // Empty dependency array - only run once on mount
+    }
+  }, [logs]);
 
   return (
     <div style={{
       boxSizing: 'border-box',
       margin: 0,
-      padding: 0,
+      padding: '20px',
       fontFamily: 'Arial, sans-serif',
       backgroundColor: '#f4f4f4',
       color: '#333',
-      /* padding: '20px', */
       width: '100vw',
       height: '100vh',
       overflow: 'hidden'
@@ -156,6 +148,8 @@ export default function Home() {
           {lastUpdate}
         </p>
       </div>
+      
+      <TemperatureChart />
       
       <footer style={{
         width: '100%',
