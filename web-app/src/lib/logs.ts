@@ -1,8 +1,8 @@
 import fs from 'fs/promises';
 import path from 'path';
 
-const LOGS_DIR = path.join(process.cwd(), 'data');
-const LOGS_FILE = path.join(LOGS_DIR, 'logs.txt');
+export const LOGS_DIR = path.join(process.cwd(), 'data');
+export const LOGS_FILE = path.join(LOGS_DIR, 'logs.txt');
 
 // Get today's date in DD-MM-YYYY format (CET timezone)
 function getTodayDate() {

@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs/promises';
-import path from 'path';
-
-const LOGS_FILE = path.join(process.cwd(), 'logs.txt');
+import { LOGS_FILE } from "@/lib/logs";
 
 // Get today's date in DD-MM-YYYY format (CET timezone)
 function getTodayDate() {
