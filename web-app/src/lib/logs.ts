@@ -1,7 +1,8 @@
 import fs from 'fs/promises';
 import path from 'path';
 
-const LOGS_FILE = path.join(process.cwd(), 'logs.txt');
+const LOGS_DIR = path.join(process.cwd(), 'data');
+const LOGS_FILE = path.join(LOGS_DIR, 'logs.txt');
 
 // Get today's date in DD-MM-YYYY format (CET timezone)
 function getTodayDate() {
@@ -43,6 +44,7 @@ async function cleanFile() {
 
 // Add new log entry
 export async function addLog(data: any) {
+  await fs.mkdir(LOGS_DIR, { recursive: true });
   if (await needsCleaning()) {
     await cleanFile();
   }

@@ -7,4 +7,4 @@ services:
       - "5007:3000"
     restart: always
     volumes:
-      - ./logs.txt:/app/logs.txt
+      - ./data:/app/data
