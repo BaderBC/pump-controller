@@ -13,12 +13,25 @@ bool oldRelayState = false;
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
-void lcdPrint() {
-    // if nothing has changed, don't update the display:
-    if (furnaceTemperatureC == oldFurnaceTemperatureC && boilerTemperatureC == oldBoilerTemperatureC && oldRelayState ==
+void lcdPrint(bool forceReprint) {
+    // if nothing has changed and not forcing reprint, don't update the display:
+    if (!forceReprint && furnaceTemperatureC == oldFurnaceTemperatureC && boilerTemperatureC == oldBoilerTemperatureC && oldRelayState ==
         isRelayOn) {
         return;
     }
+    
+    // If forcing reprint, perform LCD cleanup
+    if (forceReprint) {
+        lcd.clear();
+        lcd.init();
+        // Reprint static labels
+        lcd.setCursor(0, 0);
+        lcd.print("Piec:   ....C  O");
+        lcd.setCursor(0, 1);
+        lcd.print("Boiler: ....C  N");
+        Serial.println("LCD cleanup and reprint completed");
+    }
+    
     oldFurnaceTemperatureC = furnaceTemperatureC;
     oldBoilerTemperatureC = boilerTemperatureC;
     oldRelayState = isRelayOn;

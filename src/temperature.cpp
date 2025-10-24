@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <DallasTemperature.h>
 #include <OneWire.h>
+#include "esp_task_wdt.h"
 
 #include "./state.hpp"
 #include "./temperature.hpp"
@@ -46,6 +47,9 @@ void scanTemperature() {
     else if (temperatureDifference <= TEMP_HYSTERESIS_OFF) {
         setRelayState(false);
     }
+    
+    // Reset watchdog after successful temperature check
+    esp_task_wdt_reset();
 }
 
 void setRelayState(const bool enableRelay) {

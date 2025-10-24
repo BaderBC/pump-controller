@@ -31,8 +31,9 @@ SemaphoreHandle_t wifiMutex;
 
 [[noreturn]] void lcdPrintTask(void *pvParameters) {
     while (true) {
-        lcdPrint();
+        lcdPrint(false);
         vTaskDelay(1000 / portTICK_PERIOD_MS);
+        esp_task_wdt_reset();
     }
 }
 
@@ -43,6 +44,7 @@ SemaphoreHandle_t wifiMutex;
             xSemaphoreGive(wifiMutex);
         }
         vTaskDelay(5000 / portTICK_PERIOD_MS);
+        esp_task_wdt_reset();
     }
 }
 
@@ -56,11 +58,13 @@ SemaphoreHandle_t wifiMutex;
                 const unsigned long startAttemptTime = millis();
                 while (WiFi.status() != WL_CONNECTED && millis() - startAttemptTime < 30000) {
                     vTaskDelay(500 / portTICK_PERIOD_MS);
+                    esp_task_wdt_reset();
                 }
             }
             xSemaphoreGive(wifiMutex);
         }
         vTaskDelay(5000 / portTICK_PERIOD_MS);
+        esp_task_wdt_reset();
     }
 }
 
@@ -82,6 +86,19 @@ void restartDeviceTask(void *pvParameters) {
             xSemaphoreGive(wifiMutex);
         }
         vTaskDelay(pdMS_TO_TICKS(1));
+        esp_task_wdt_reset();
+    }
+}
+
+[[noreturn]] void lcdCleanupTask(void *pvParameters) {
+    while (true) {
+        // Wait for 5 minutes (300 seconds)
+        vTaskDelay(300 * 1000 / portTICK_PERIOD_MS);
+        
+        // Perform LCD cleanup and reprint
+        lcdPrint(true);
+        
+        esp_task_wdt_reset();
     }
 }
 
@@ -112,7 +129,7 @@ void setup() {
         .trigger_panic = true, // Trigger panic on watchdog timeout
     };
     esp_task_wdt_init(&wdt_config);
-    esp_task_wdt_delete(nullptr);
+    esp_task_wdt_add(nullptr); // Add the main task to watchdog
 
     // CORE 0:
     xTaskCreatePinnedToCore(buttonPressTask, "monitorButtonPress", 4096, nullptr, 0, nullptr, 0);
@@ -130,6 +147,10 @@ void setup() {
     xTaskCreatePinnedToCore(lcdPrintTask, "lcdPrint", 3072, nullptr, 3, nullptr, 1);
     xTaskCreatePinnedToCore(webServerTask, "webServer", 8192, nullptr, 2, nullptr, 1);
     xTaskCreatePinnedToCore(sendInfoThroughWifiTask, "sendInfoThroughWifi", 8192, nullptr, 1, nullptr, 1);
+    xTaskCreatePinnedToCore(lcdCleanupTask, "lcdCleanup", 2048, nullptr, 1, nullptr, 1);
+    
+    // Reset watchdog after setup is complete
+    esp_task_wdt_reset();
 }
 
 void loop() {}

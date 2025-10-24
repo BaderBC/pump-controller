@@ -11,5 +11,5 @@
 
 extern LiquidCrystal_I2C lcd;
 
-void lcdPrint();
+void lcdPrint(bool forceReprint);
 bool isButtonPressed();
