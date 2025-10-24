@@ -11,5 +11,8 @@
 
 #define DEVICE_VERSION "1.0.5"
 
+// Global variable for local IP address
+extern String localIPAddress;
+
 void connectToBestNetwork();
 void sendInfoThroughWifi();

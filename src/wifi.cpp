@@ -6,6 +6,9 @@
 #include "state.hpp"
 #include "wifi.hpp"
 
+// Global variable for local IP address, default to "unknown"
+String localIPAddress = "unknown";
+
 int getNetworkRSSI(const char* ssid) {
     const int n = WiFi.scanNetworks();
     for (int i = 0; i < n; i++) {
@@ -49,7 +52,14 @@ void connectToBestNetwork() {
         Serial.println("Connecting to Wi-Fi...");
     }
 
-    Serial.println("Connected to Wi-Fi!");
+    if (WiFi.status() == WL_CONNECTED) {
+        localIPAddress = WiFi.localIP().toString();
+        Serial.println("Connected to Wi-Fi!");
+        Serial.print("Local IP: ");
+        Serial.println(localIPAddress);
+    } else {
+        Serial.println("Failed to connect to Wi-Fi!");
+    }
 }
 
 float lastWifiInfoFurnaceTemp = -1;
@@ -70,7 +80,7 @@ void sendInfoThroughWifi() {
     postDataJson["isPumpOn"] = isRelayOn;
     postDataJson["deviceVersion"] = DEVICE_VERSION;
     postDataJson["wasRestartedByWatchdog"] = wasRestartedByWatchdog;
-    postDataJson["localIP"] = WiFi.localIP().toString();
+    postDataJson["localIP"] = localIPAddress;
 
     String postData;
     serializeJson(postDataJson, postData);
