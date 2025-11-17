@@ -6,6 +6,8 @@
 #include "./state.hpp"
 #include "./temperature.hpp"
 
+#include <WebSerialLite.h>
+
 OneWire oneWireFurnace(THERMOMETER_FURNACE_PIN);
 OneWire oneWireBoiler(THERMOMETER_BOILER_PIN);
 
@@ -15,9 +17,9 @@ DallasTemperature boilerSensors(&oneWireBoiler);
 
 void setupSensors() {
     furnaceSensors.begin();
-    Serial.println("DS18B20 Temperature Sensors Initialized.");
+    WebSerial.println("DS18B20 Temperature Sensors Initialized.");
     boilerSensors.begin();
-    Serial.println("DS18B20 Temperature Sensors Initialized.");
+    WebSerial.println("DS18B20 Temperature Sensors Initialized.");
 }
 
 void scanTemperature() {
@@ -27,7 +29,7 @@ void scanTemperature() {
     const float uncheckedBoilerTemperatureC = boilerSensors.getTempCByIndex(0);
 
     if (uncheckedFurnaceTemperatureC == DEVICE_DISCONNECTED_C || uncheckedBoilerTemperatureC == DEVICE_DISCONNECTED_C) {
-        Serial.println("Error: Could not read temperature from sensors.");
+        WebSerial.println("Error: Could not read temperature from sensors.");
         return;
     }
     // After ensuring that the temperature is valid, we can update the global variables:
@@ -49,7 +51,7 @@ void scanTemperature() {
     }
     
     // Reset watchdog after successful temperature check
-    esp_task_wdt_reset();
+    esp_task_wdt_reset(); // Reset watchdog - task is now registered
 }
 
 void setRelayState(const bool enableRelay) {

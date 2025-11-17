@@ -3,6 +3,7 @@
 
 #include "./state.hpp"
 #include "./lcd.hpp"
+#include <WebSerialLite.h>
 
 bool isBacklightOn = false;
 unsigned long backLightStartMillis = 0;
@@ -29,7 +30,7 @@ void lcdPrint(bool forceReprint) {
         lcd.print("Piec:   ....C  O");
         lcd.setCursor(0, 1);
         lcd.print("Boiler: ....C  N");
-        Serial.println("LCD cleanup and reprint completed");
+        WebSerial.println("LCD cleanup and reprint completed");
     }
     
     oldFurnaceTemperatureC = furnaceTemperatureC;

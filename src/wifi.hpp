@@ -9,7 +9,7 @@
 #define SSID2 "Garbatel"
 #define PASSWORD2 "REDACTED"
 
-#define DEVICE_VERSION "1.0.5"
+#define DEVICE_VERSION "1.0.7"
 
 // Global variable for local IP address
 extern String localIPAddress;

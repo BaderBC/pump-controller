@@ -1,6 +1,6 @@
 #pragma once
-#include <WebServer.h>
+#include <ESPAsyncWebServer.h>
 
-extern WebServer webServer;
+extern AsyncWebServer webServer;
 
 void otaSetup();
