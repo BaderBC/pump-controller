@@ -1,0 +1,17 @@
+{
+  "name": "Kotłownia",
+  "short_name": "Kotłownia",
+  "description": "Podgląd temperatury pieca i boilera oraz pracy pompy.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f9f9f7",
+  "theme_color": "#f9f9f7",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
