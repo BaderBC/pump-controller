@@ -61,14 +61,11 @@ export function dateTime(ts: number, lang: Lang): string {
   });
 }
 
-/** Axis labels: hour-of-day for short spans, day + hour once the span is long. */
+/** Axis labels: hour-of-day for short spans, a date once the span passes a day. */
 export function axisLabel(ts: number, spanMs: number, lang: Lang): string {
   const d = new Date(ts);
   if (spanMs <= 36 * 3600_000) {
     return d.toLocaleTimeString(locale(lang), { hour: "2-digit", minute: "2-digit" });
-  }
-  if (spanMs <= 8 * 24 * 3600_000) {
-    return d.toLocaleString(locale(lang), { weekday: "short", hour: "2-digit" });
   }
   return d.toLocaleDateString(locale(lang), { day: "2-digit", month: "2-digit" });
 }

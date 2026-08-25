@@ -14,6 +14,7 @@ interface Props {
   onTheme: (theme: Theme) => void;
 }
 
+/** A single compact bar: what this is, whether it is live, and two settings. */
 export function Header({ title, state, connection, s, lang, onLang, theme, onTheme }: Props) {
   const health = state?.health ?? "unknown";
   const live = connection === "live" && health === "online";
@@ -35,31 +36,30 @@ export function Header({ title, state, connection, s, lang, onLang, theme, onThe
             : s.reconnecting;
 
   return (
-    <header className="sticky top-0 z-10 border-b border-hairline bg-page/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-6">
-        <h1 className="text-base font-semibold tracking-tight">{title}</h1>
+    <header className="safe-top sticky top-0 z-10 border-b border-hairline bg-page/85 backdrop-blur-md">
+      <div className="safe-x mx-auto flex h-12 max-w-3xl items-center gap-2 px-3 sm:h-14 sm:px-5">
+        <h1 className="shrink-0 text-[15px] font-semibold tracking-tight">{title}</h1>
 
-        <p className="flex min-w-0 items-center gap-1.5 rounded-full border border-hairline px-2.5 py-1 text-xs text-ink-secondary">
+        <p className="flex min-w-0 items-center gap-1.5 text-xs text-ink-secondary">
           <span
-            className={`relative flex size-2 shrink-0 rounded-full ${live ? "pulse-ring" : ""}`}
+            className={`relative flex size-1.5 shrink-0 rounded-full ${live ? "pulse-ring" : ""}`}
             style={{ color: tone }}
             aria-hidden="true"
           >
-            <span className="size-2 rounded-full" style={{ background: tone }} />
+            <span className="size-1.5 rounded-full" style={{ background: tone }} />
           </span>
           <span className="truncate">{label}</span>
         </p>
 
-        <div className="ml-auto flex items-center gap-1.5">
-          <Segmented
-            value={lang}
-            options={[
-              { value: "pl", label: "PL" },
-              { value: "en", label: "EN" },
-            ]}
-            onChange={onLang}
-            ariaLabel="Language"
-          />
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <IconButton
+            label={lang === "pl" ? "English" : "Polski"}
+            onClick={() => onLang(lang === "pl" ? "en" : "pl")}
+          >
+            <span className="text-[11px] font-semibold tracking-wide">
+              {lang === "pl" ? "PL" : "EN"}
+            </span>
+          </IconButton>
           <ThemeButton theme={theme} onTheme={onTheme} s={s} />
         </div>
       </div>
@@ -67,22 +67,48 @@ export function Header({ title, state, connection, s, lang, onLang, theme, onThe
   );
 }
 
+/** 40px hit target — the minimum that reliably works with a thumb. */
+function IconButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      className="press flex size-10 items-center justify-center rounded-full text-ink-secondary active:bg-sunken"
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Segmented control, used for the range and view pickers. */
 export function Segmented<T extends string>({
   value,
   options,
   onChange,
   ariaLabel,
+  size = "md",
 }: {
   value: T;
   options: Array<{ value: T; label: string }>;
   onChange: (value: T) => void;
   ariaLabel: string;
+  size?: "sm" | "md";
 }) {
   return (
     <div
       role="group"
       aria-label={ariaLabel}
-      className="flex rounded-full border border-hairline bg-surface p-0.5"
+      className="flex shrink-0 rounded-full border border-hairline bg-surface p-0.5"
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -92,9 +118,9 @@ export function Segmented<T extends string>({
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
-            className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
-              selected ? "bg-sunken text-ink" : "text-ink-muted hover:text-ink-secondary"
-            }`}
+            className={`press rounded-full font-medium whitespace-nowrap ${
+              size === "sm" ? "px-3 py-2.5 text-[11px]" : "px-3.5 py-2.5 text-[13px]"
+            } ${selected ? "bg-sunken text-ink" : "text-ink-muted"}`}
           >
             {option.label}
           </button>
@@ -115,23 +141,18 @@ function ThemeButton({
 }) {
   // system → dark → light → system, so the OS setting stays reachable.
   const next: Theme = theme === "system" ? "dark" : theme === "dark" ? "light" : "system";
+  const label = theme === "light" ? s.themeLight : theme === "dark" ? s.themeDark : "Auto";
 
   return (
-    <button
-      type="button"
-      onClick={() => onTheme(next)}
-      title={theme === "light" ? s.themeLight : theme === "dark" ? s.themeDark : "Auto"}
-      aria-label={theme === "light" ? s.themeLight : theme === "dark" ? s.themeDark : "Auto"}
-      className="flex size-8 items-center justify-center rounded-full border border-hairline bg-surface text-ink-secondary transition-colors hover:text-ink"
-    >
+    <IconButton label={label} onClick={() => onTheme(next)}>
       {theme === "system" ? <AutoIcon /> : theme === "dark" ? <MoonIcon /> : <SunIcon />}
-    </button>
+    </IconButton>
   );
 }
 
 const iconProps = {
   viewBox: "0 0 20 20",
-  className: "size-4",
+  className: "size-[18px]",
   fill: "none",
   stroke: "currentColor",
   strokeWidth: 1.6,

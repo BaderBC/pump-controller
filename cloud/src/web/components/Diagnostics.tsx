@@ -52,15 +52,15 @@ export function Diagnostics({
       className="card group overflow-hidden"
       onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
     >
-      <summary className="cursor-pointer list-none px-5 py-4 text-sm font-medium text-ink-secondary select-none marker:hidden hover:text-ink">
+      <summary className="press flex cursor-pointer list-none items-center px-4 py-3 text-[13px] font-medium text-ink-secondary marker:hidden active:bg-sunken sm:px-5">
         <span className="inline-flex items-center gap-2">
           <Chevron />
           {s.diagnostics}
         </span>
       </summary>
 
-      <div className="grid gap-8 border-t border-hairline px-5 py-5 sm:grid-cols-2">
-        <dl className="space-y-2.5 text-sm">
+      <div className="grid gap-6 border-t border-hairline px-4 py-4 sm:grid-cols-2 sm:gap-8 sm:px-5">
+        <dl className="space-y-2 text-[13px]">
           {rows.map(([label, value]) => (
             <div key={label} className="flex items-baseline justify-between gap-4">
               <dt className="text-ink-muted">{label}</dt>
@@ -70,8 +70,8 @@ export function Diagnostics({
         </dl>
 
         <div>
-          <h3 className="text-sm font-medium text-ink-secondary">{s.events}</h3>
-          <ol className="mt-2.5 space-y-2 text-sm">
+          <h3 className="text-[13px] font-medium text-ink-secondary">{s.events}</h3>
+          <ol className="mt-2 space-y-1.5 text-[13px]">
             {events?.length
               ? events.map((event, i) => (
                   <li key={`${event.t}-${i}`} className="flex items-baseline justify-between gap-4">
@@ -79,7 +79,7 @@ export function Diagnostics({
                       {s.eventKinds[event.kind] ?? event.kind}
                       {event.detail ? ` · ${event.detail}` : ""}
                     </span>
-                    <span className="shrink-0 text-xs text-ink-muted tnum">
+                    <span className="shrink-0 text-[11px] text-ink-muted tnum">
                       {dateTime(event.t, lang)}
                     </span>
                   </li>

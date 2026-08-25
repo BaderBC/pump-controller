@@ -11,11 +11,11 @@ interface SparklineProps {
  */
 export function Sparkline({ values, color, label }: SparklineProps) {
   const width = 100;
-  const height = 28;
+  const height = 24;
 
   if (values.length < 2) {
     return (
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-7 w-full" aria-hidden="true">
+      <svg viewBox={`0 0 ${width} ${height}`} className="h-5 w-full" aria-hidden="true">
         <line
           x1="0"
           y1={height - 1}
@@ -42,7 +42,7 @@ export function Sparkline({ values, color, label }: SparklineProps) {
     <svg
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
-      className="h-7 w-full overflow-visible"
+      className="h-5 w-full overflow-visible"
       role="img"
       aria-label={label}
     >

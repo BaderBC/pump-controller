@@ -37,6 +37,23 @@ export function useNow(intervalMs = 1000): number {
   return now;
 }
 
+/** Tracks a media query, for the few places CSS alone cannot decide (chart sizing). */
+export function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(() =>
+    typeof window === "undefined" ? false : window.matchMedia(query).matches,
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+
+  return matches;
+}
+
 export type Theme = "system" | "light" | "dark";
 
 export function useTheme() {

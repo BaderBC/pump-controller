@@ -2,15 +2,14 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { HistoryRange } from "../shared/types";
 import { Diagnostics } from "./components/Diagnostics";
 import { Header, Segmented } from "./components/Header";
-import { Hero } from "./components/Hero";
 import { StatTiles } from "./components/StatTiles";
+import { StatusCard } from "./components/StatusCard";
 import { TableView } from "./components/TableView";
-
-import { usePersistent, useNow, useTheme } from "./lib/hooks";
+import { useMedia, useNow, usePersistent, useTheme } from "./lib/hooks";
 import { strings, type Lang } from "./lib/i18n";
 import { useLive } from "./lib/useLive";
 
-// Recharts is by far the heaviest dependency; the status cards must not wait for it.
+// Recharts is by far the heaviest dependency; the status card must not wait for it.
 const TemperatureChart = lazy(() => import("./components/TemperatureChart"));
 
 const RANGES: HistoryRange[] = ["1h", "6h", "24h", "7d", "30d"];
@@ -21,6 +20,7 @@ export default function App() {
   const [range, setRange] = usePersistent<HistoryRange>("range", "24h", RANGES);
   const [view, setView] = usePersistent<(typeof VIEWS)[number]>("view", "chart", VIEWS);
   const { theme, setTheme } = useTheme();
+  const compact = useMedia("(max-width: 639px)");
   const s = strings(lang);
 
   const { state, history, connection, clockSkewMs, loadingHistory } = useLive(range);
@@ -37,12 +37,13 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = state?.furnaceTemperature != null
-      ? `${Math.round(state.furnaceTemperature)}° · ${title}`
-      : title;
+    document.title =
+      state?.furnaceTemperature != null
+        ? `${Math.round(state.furnaceTemperature)}° · ${title}`
+        : title;
   }, [lang, state?.furnaceTemperature, title]);
 
-  // The hero sparklines always show the last hour, whatever the chart shows.
+  // The status sparklines always show the last hour, whatever the chart shows.
   const { furnaceTrend, boilerTrend } = useMemo(() => {
     const cutoff = Date.now() - 3600_000;
     const recent = (history?.points ?? []).filter((p) => p.t >= cutoff).slice(-90);
@@ -65,8 +66,8 @@ export default function App() {
         onTheme={setTheme}
       />
 
-      <main className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-4 pb-12 sm:gap-4 sm:px-6 sm:pt-6">
-        <Hero
+      <main className="safe-x safe-bottom mx-auto flex max-w-3xl flex-col gap-2.5 px-3 pt-3 sm:gap-4 sm:px-5 sm:pt-4">
+        <StatusCard
           state={state}
           lang={lang}
           s={s}
@@ -75,48 +76,59 @@ export default function App() {
           boilerTrend={boilerTrend}
         />
 
-        {/* One filter row above the chart it scopes — and above the CSV it exports. */}
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+        {/* One filter row above the chart it scopes; it scrolls edge to edge on a phone. */}
+        <div className="no-scrollbar -mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
           <Segmented
             value={range}
             options={RANGES.map((r) => ({ value: r, label: s.ranges[r] }))}
             onChange={setRange}
             ariaLabel={s.chartSubtitle}
           />
-          <div className="ml-auto flex items-center gap-1.5">
-            <Segmented
-              value={view}
-              options={[
-                { value: "chart", label: s.chartView },
-                { value: "table", label: s.tableView },
-              ]}
-              onChange={setView}
-              ariaLabel={s.chartView}
-            />
-            <a
-              href={`/api/export.csv?range=${range}`}
-              className="flex h-8 items-center rounded-full border border-hairline bg-surface px-3 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"
-            >
-              CSV
-            </a>
-          </div>
         </div>
 
-        <section className="card p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h2 className="text-sm font-semibold">{s.chartTitle}</h2>
-            <p className="text-xs text-ink-muted">{s.chartSubtitle}</p>
+        <section className="card p-3 sm:p-4">
+          <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            {/* On a phone the legend names the series; the heading would only repeat it. */}
+            <h2 className="hidden text-[13px] font-semibold sm:block">{s.chartTitle}</h2>
+
             {view === "chart" && (
-              <div className="ml-auto flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <LegendChip color="var(--furnace)" label={s.furnace} />
                 <LegendChip color="var(--boiler)" label={s.boiler} />
               </div>
             )}
+
+            <div className="ml-auto flex items-center gap-1.5">
+              <Segmented
+                value={view}
+                options={[
+                  { value: "chart", label: s.chartView },
+                  { value: "table", label: s.tableView },
+                ]}
+                onChange={setView}
+                ariaLabel={s.chartView}
+                size="sm"
+              />
+              <a
+                href={`/api/export.csv?range=${range}`}
+                title={s.downloadCsv}
+                aria-label={s.downloadCsv}
+                className="press flex size-8 items-center justify-center rounded-full border border-hairline text-ink-secondary active:bg-sunken"
+              >
+                <DownloadIcon />
+              </a>
+            </div>
           </div>
 
           {view === "chart" ? (
-            <Suspense fallback={<ChartSkeleton label={s.loading} />}>
-              <TemperatureChart history={history} lang={lang} s={s} loading={loadingHistory} />
+            <Suspense fallback={<ChartSkeleton label={s.loading} compact={compact} />}>
+              <TemperatureChart
+                history={history}
+                lang={lang}
+                s={s}
+                loading={loadingHistory}
+                compact={compact}
+              />
             </Suspense>
           ) : (
             <TableView points={history?.points ?? []} lang={lang} s={s} />
@@ -127,7 +139,7 @@ export default function App() {
 
         <Diagnostics state={state} lang={lang} s={s} />
 
-        <footer className="mt-2 text-center text-xs text-ink-muted">
+        <footer className="pt-1 text-center text-[11px] text-ink-muted">
           {state?.deviceVersion ? `ESP32 v${state.deviceVersion}` : "ESP32"}
           {state?.localIP ? ` · ${state.localIP}` : ""}
         </footer>
@@ -136,17 +148,37 @@ export default function App() {
   );
 }
 
-function ChartSkeleton({ label }: { label: string }) {
+function ChartSkeleton({ label, compact }: { label: string; compact: boolean }) {
   return (
-    <div className="flex h-[318px] items-center justify-center text-sm text-ink-muted">{label}</div>
+    <div
+      className="flex items-center justify-center text-sm text-ink-muted"
+      style={{ height: compact ? 230 : 300 }}
+    >
+      {label}
+    </div>
   );
 }
 
 function LegendChip({ color, label }: { color: string; label: string }) {
   return (
-    <span className="flex items-center gap-1.5 text-xs text-ink-secondary">
-      <span className="h-0.5 w-4 rounded-full" style={{ background: color }} aria-hidden="true" />
+    <span className="flex items-center gap-1.5 text-[11px] text-ink-secondary">
+      <span className="h-0.5 w-3.5 rounded-full" style={{ background: color }} aria-hidden="true" />
       {label}
     </span>
   );
 }
+
+const DownloadIcon = () => (
+  <svg
+    viewBox="0 0 20 20"
+    className="size-4"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M10 3.5v9m0 0 3.2-3.2M10 12.5 6.8 9.3M4 15.5h12" />
+  </svg>
+);

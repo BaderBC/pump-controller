@@ -65,12 +65,22 @@ went quiet, closes the open pump window, and prunes.
 
 ## Panel
 
-- Two big temperatures, pump state and "updated x ago" — the whole answer for a
-  non-technical viewer, above the fold on a phone.
+Built phone-first — that is where it is actually read — and it widens into a
+centred column on a desktop.
+
+- One status card carries the whole answer: both temperatures with an hour-long
+  sparkline, the pump state with how long it has held, the furnace-minus-boiler
+  delta, and how fresh the reading is. On a 360 px phone that card, the range
+  picker and the entire chart fit on the first screen without scrolling.
 - Chart with 1 h → 30 d ranges, a pump-activity lane on the same time axis, a
-  crosshair tooltip, a table view of the same numbers, and CSV export.
-- Today's stats, a collapsible diagnostics panel (firmware version, local IP,
-  watchdog restarts, longest gap, stored rows, connected browsers).
+  crosshair tooltip, a table view of the same numbers, and CSV export. Plot
+  height, axis gutter and tick density all drop on a narrow screen.
+- Today's four numbers as one grouped card; a collapsible diagnostics panel
+  (firmware version, local IP, watchdog restarts, longest gap, stored rows,
+  connected browsers).
+- Native touches: 40 px hit targets, press feedback, no tap highlight or
+  double-tap delay, safe-area insets, and `display: standalone` so adding it to
+  a home screen opens it without browser chrome.
 - Polish by default with an EN toggle, light/dark/auto, live over WebSocket with
   polling as the fallback.
 

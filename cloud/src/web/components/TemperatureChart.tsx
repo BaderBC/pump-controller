@@ -13,28 +13,34 @@ import { axisLabel, dateTime, temperature } from "../lib/format";
 import type { Lang, Strings } from "../lib/i18n";
 
 /** Left inset of the plot area — the pump lane below has to line up with it. */
-const Y_AXIS_WIDTH = 44;
-const RIGHT_INSET = 12;
+const RIGHT_INSET = 10;
 
 interface Props {
   history: HistoryResponse | null;
   lang: Lang;
   s: Strings;
   loading: boolean;
+  /** Phone-sized: shorter plot, narrower axis gutter, fewer ticks. */
+  compact: boolean;
 }
 
-export function TemperatureChart({ history, lang, s, loading }: Props) {
+export function TemperatureChart({ history, lang, s, loading, compact }: Props) {
+  const axisWidth = compact ? 32 : 44;
+  const plotHeight = compact ? 200 : 270;
   const points = history?.points ?? [];
   const from = history?.from ?? Date.now() - 3600_000;
   const to = history?.to ?? Date.now();
   const span = to - from;
 
   const yDomain = useMemo(() => domainFor(points), [points]);
-  const ticks = useMemo(() => timeTicks(from, to), [from, to]);
+  const ticks = useMemo(() => timeTicks(from, to, compact), [from, to, compact]);
 
   if (points.length === 0) {
     return (
-      <div className="flex h-[280px] items-center justify-center text-sm text-ink-muted">
+      <div
+        className="flex items-center justify-center text-sm text-ink-muted"
+        style={{ height: plotHeight + 30 }}
+      >
         {loading ? s.loading : s.noData}
       </div>
     );
@@ -42,7 +48,7 @@ export function TemperatureChart({ history, lang, s, loading }: Props) {
 
   return (
     <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
-      <ResponsiveContainer width="100%" height={280}>
+      <ResponsiveContainer width="100%" height={plotHeight}>
         <ComposedChart data={points} margin={{ top: 8, right: RIGHT_INSET, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="furnaceFill" x1="0" y1="0" x2="0" y2="1">
@@ -66,24 +72,25 @@ export function TemperatureChart({ history, lang, s, loading }: Props) {
             tickFormatter={(value: number) => axisLabel(value, span, lang)}
             tickLine={false}
             axisLine={{ stroke: "var(--axis)" }}
-            tick={{ fill: "var(--ink-muted)", fontSize: 11 }}
+            tick={{ fill: "var(--ink-muted)", fontSize: compact ? 10 : 11 }}
             tickMargin={8}
-            minTickGap={16}
+            minTickGap={compact ? 24 : 16}
           />
           <YAxis
-            width={Y_AXIS_WIDTH}
+            width={axisWidth}
             domain={yDomain}
             tickFormatter={(value: number) => `${value}°`}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "var(--ink-muted)", fontSize: 11 }}
-            tickCount={5}
+            tick={{ fill: "var(--ink-muted)", fontSize: compact ? 10 : 11 }}
+            tickCount={compact ? 4 : 5}
           />
 
           <Tooltip
             cursor={{ stroke: "var(--axis)", strokeWidth: 1 }}
             isAnimationActive={false}
-            offset={16}
+            offset={12}
+            wrapperStyle={{ outline: "none", zIndex: 20 }}
             content={(props) => (
               <ChartTooltip
                 active={props.active}
@@ -123,7 +130,13 @@ export function TemperatureChart({ history, lang, s, loading }: Props) {
         </ComposedChart>
       </ResponsiveContainer>
 
-      <PumpLane windows={history?.pumpWindows ?? []} from={from} to={to} s={s} />
+      <PumpLane
+        windows={history?.pumpWindows ?? []}
+        from={from}
+        to={to}
+        s={s}
+        axisWidth={axisWidth}
+      />
     </div>
   );
 }
@@ -134,18 +147,20 @@ function PumpLane({
   from,
   to,
   s,
+  axisWidth,
 }: {
   windows: Array<{ from: number; to: number }>;
   from: number;
   to: number;
   s: Strings;
+  axisWidth: number;
 }) {
   const span = to - from || 1;
   const pct = (value: number) => `${((value / span) * 100).toFixed(3)}%`;
 
   return (
-    <div className="mt-3" style={{ paddingLeft: Y_AXIS_WIDTH, paddingRight: RIGHT_INSET }}>
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-sunken">
+    <div className="mt-2.5" style={{ paddingLeft: axisWidth, paddingRight: RIGHT_INSET }}>
+      <div className="relative h-2 w-full overflow-hidden rounded-full bg-sunken">
         {windows.map((w) => {
           const start = Math.max(w.from, from);
           const end = Math.min(w.to, to);
@@ -159,7 +174,7 @@ function PumpLane({
           );
         })}
       </div>
-      <p className="mt-1.5 text-xs text-ink-muted">{s.pumpLane}</p>
+      <p className="mt-1.5 text-[11px] text-ink-muted">{s.pumpLane}</p>
     </div>
   );
 }
@@ -178,13 +193,13 @@ function ChartTooltip({
   if (!active || !point) return null;
 
   return (
-    <div className="card px-3 py-2 text-sm shadow-lg">
-      <p className="text-xs text-ink-muted tnum">{dateTime(point.t, lang)}</p>
+    <div className="card px-2.5 py-2 text-[13px] shadow-lg">
+      <p className="text-[11px] text-ink-muted tnum">{dateTime(point.t, lang)}</p>
       <ul className="mt-1.5 space-y-1">
         <TooltipRow color="var(--furnace)" label={s.furnace} value={point.f} lang={lang} />
         <TooltipRow color="var(--boiler)" label={s.boiler} value={point.b} lang={lang} />
       </ul>
-      <p className="mt-1.5 border-t border-hairline pt-1.5 text-xs text-ink-secondary">
+      <p className="mt-1.5 border-t border-hairline pt-1.5 text-[11px] text-ink-secondary">
         {s.pump}: {point.p >= 0.995 ? "100%" : point.p <= 0.005 ? "0%" : `${Math.round(point.p * 100)}%`}
       </p>
     </div>
@@ -232,9 +247,9 @@ function domainFor(points: HistoryPoint[]): [number, number] {
 }
 
 /** Ticks on round local-time boundaries rather than wherever the data starts. */
-function timeTicks(from: number, to: number): number[] {
+function timeTicks(from: number, to: number, compact: boolean): number[] {
   const span = to - from;
-  const step =
+  const base =
     span <= 3600_000
       ? 600_000
       : span <= 6 * 3600_000
@@ -244,6 +259,8 @@ function timeTicks(from: number, to: number): number[] {
           : span <= 8 * 24 * 3600_000
             ? 24 * 3600_000
             : 5 * 24 * 3600_000;
+  // Half as many labels on a phone; they collide otherwise.
+  const step = compact ? base * 2 : base;
 
   const offset = new Date().getTimezoneOffset() * 60_000;
   const ticks: number[] = [];
