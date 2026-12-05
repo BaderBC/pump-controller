@@ -1,15 +1,5 @@
 #pragma once
 
-#define RELAY_PIN 5
-
-#define THERMOMETER_FURNACE_PIN 18
-#define THERMOMETER_BOILER_PIN 19
-
-#define MIN_TEMPERATURE 25
-#define MAX_TEMPERATURE 90
-#define TEMP_HYSTERESIS_ON 1
-#define TEMP_HYSTERESIS_OFF (-0.5)
-
-void setupSensors();
-void scanTemperature();
+void temperatureSetup();     // relay pin + sensors; leaves the pump off
+void temperatureTask(void *); // reads both sensors ~once per second and drives the relay
 void setRelayState(bool enableRelay);
