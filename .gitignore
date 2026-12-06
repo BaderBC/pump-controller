@@ -1,2 +1,5 @@
 .pio
 .idea
+
+# Local credentials (see src/secrets.example.hpp)
+src/secrets.hpp
