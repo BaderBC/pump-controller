@@ -1,15 +1,7 @@
 #pragma once
 
-#include <LiquidCrystal_I2C.h>
+// The display task is the only code that talks to the LCD (I2C), so no locking is needed.
+// It also handles the touch button (backlight on/off).
 
-#define TOUCH_PIN T0
-#define TOUCH_THRESHOLD 45
-#define BACKLIGHT_TIMEOUT_MS 60000
-
-#define LCD_SDA_PIN 21
-#define LCD_SCL_PIN 22
-
-extern LiquidCrystal_I2C lcd;
-
-void lcdPrint(bool forceReprint);
-bool isButtonPressed();
+void lcdSetup();
+void displayTask(void *);
