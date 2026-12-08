@@ -1,0 +1,25 @@
+Display mechanical envelope audit (nominal dimensions). Measured in the carrier plane; tolerances and the actual supplier module require physical verification.
+J1: 39.00 mm nominal edge spacing to the display outline (KiCad fabrication body).
+J2: 36.35 mm nominal edge spacing to the display outline (KiCad fabrication body).
+J3: 36.35 mm nominal edge spacing to the display outline (KiCad fabrication body).
+J4: 36.35 mm nominal edge spacing to the display outline (KiCad fabrication body).
+J5: 36.35 mm nominal edge spacing to the display outline (KiCad fabrication body).
+J6: 0.90 mm nominal edge spacing to the display outline (KiCad fabrication body).
+J7: 1.25 mm nominal edge spacing to the display outline (KiCad fabrication body).
+J8: 1.25 mm nominal edge spacing to the display outline (KiCad fabrication body).
+PS1: 13.17 mm nominal edge spacing to the display outline (KiCad fabrication body).
+F1: 30.77 mm nominal edge spacing to the display outline (KiCad fabrication body).
+U2: 3.47 mm nominal edge spacing to the display outline (KiCad fabrication body).
+C4: 6.17 mm nominal edge spacing to the display outline (KiCad fabrication body).
+K1: 1.85 mm nominal edge spacing to the display outline (KiCad fabrication body).
+K2: 1.85 mm nominal edge spacing to the display outline (KiCad fabrication body).
+K3: 1.85 mm nominal edge spacing to the display outline (KiCad fabrication body).
+K4: 1.85 mm nominal edge spacing to the display outline (KiCad fabrication body).
+J10: 10.86 mm nominal edge spacing to the display outline (KiCad fabrication body).
+J12: 10.86 mm nominal edge spacing to the display outline (KiCad fabrication body).
+JP1: 40.50 mm nominal edge spacing to the display outline (KiCad fabrication body).
+JP2: 40.50 mm nominal edge spacing to the display outline (KiCad fabrication body).
+SW1: 7.27 mm nominal edge spacing to the display outline (KiCad fabrication body).
+SW2: 0.97 mm nominal edge spacing to the display outline (KiCad fabrication body).
+U1: 25.86 mm nominal edge spacing to the display outline (KiCad fabrication body).
+Board outline 134 x 94 mm vs 166 x 115 mm. Area reduction 34.02%.

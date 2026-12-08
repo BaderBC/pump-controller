@@ -1,0 +1,34 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-29T15:09:39+0100",
+    "kicad_version": "9.0.2",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/b7cea57d-0590-56a6-987a-414c7c26e445",
+            "violations": []
+        },
+        {
+            "path": "/Controller/",
+            "uuid_path": "/b7cea57d-0590-56a6-987a-414c7c26e445/4db428ca-86a5-5915-866a-e96089916bf7",
+            "violations": []
+        },
+        {
+            "path": "/Interface/",
+            "uuid_path": "/b7cea57d-0590-56a6-987a-414c7c26e445/b1e6b095-e560-5dc3-a873-b8c8264197cb",
+            "violations": []
+        },
+        {
+            "path": "/Outputs/",
+            "uuid_path": "/b7cea57d-0590-56a6-987a-414c7c26e445/7ac8c17e-a94e-5e92-b17b-3ed40ed77767",
+            "violations": []
+        },
+        {
+            "path": "/Indicators/",
+            "uuid_path": "/b7cea57d-0590-56a6-987a-414c7c26e445/9a13ebd3-d643-5ced-a0ee-417052e021b8",
+            "violations": []
+        }
+    ],
+    "source": "PumpController.kicad_sch"
+}

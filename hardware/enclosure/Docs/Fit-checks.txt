@@ -1,0 +1,41 @@
+Rev D PCB / enclosure R1 — CAD and printable mesh checks
+
+Reference PCB SHA-256
+6c8f0aae7e62bc3c0d0cbe0220b963859a49ae122bee7b81609d169950e75901
+
+The enclosure was compared with the released KiCad board, component STEP geometry,
+conservative envelopes of project-specific VRML bodies, and display mounting
+hardware. Three printed solids had zero positive-volume intersections with
+one another or these electronics in their assembled positions. The upper
+parts also cleared nearby components at 1, 4, 10 and 20 mm of vertical lift,
+and at 33 mm for the lid and 25 mm for the guard. This samples the lift
+path and does not simulate cable motion, tolerances or deformation.
+
+Nominal dimensions measured in CAD
+    179 x 160 x 51 mm body; 204.2 x 160 mm base including four ears.
+    17.6 mm to PCB underside; 19.2 mm to component-side carrier surface.
+    29.5 mm rear-to-screen-face; 30.5 mm rear-to-bezel-lip, leaving 1.0 mm.
+    Active pixels 48.96 x 36.72 mm; throat 50.36 x 38.12 mm.
+    Display-to-housing solid clearance at the non-emitting glass border 1.15 mm.
+    16 mm from antenna envelope to base floor. No housing solid within 15 mm.
+    0.72 mm minimum modeled light-guide sleeve to relay case. Confirm on hardware.
+    Approx. 1.39 mm air gap from each optical sleeve to its source LED.
+    28 mm pitch between the five lower cable ports. 24 mm between right ports.
+    25 mm OD M16 and 19 mm OD M12 internal hardware envelopes were checked.
+    Opening allowance 0.5 mm in diameter on each nominal gland thread.
+    USB service corridor checked with a 15 mm wide plug envelope.
+    All four 1.5 mm rods fit the modeled 1.84 mm guide bores.
+
+STL sign-off
+Base.stl 18920 triangles open/nonmanifold edges 0 winding errors 0 islands 1 volume cc 213.094 bed [204.2 160.   47.8]
+horizontal sections closed 239
+Lid.stl 39950 triangles open/nonmanifold edges 0 winding errors 0 islands 1 volume cc 91.439 bed [179.  160.   37.5]
+horizontal sections closed 187
+Terminal-guard.stl 5236 triangles open/nonmanifold edges 0 winding errors 0 islands 1 volume cc 30.702 bed [165.8  60.5  25.6]
+horizontal sections closed 128
+
+Every STL has one connected shell with paired edges, consistent winding and positive
+volume. Sections sampled at 0.20 mm pitch form closed contours. The checks establish
+nominal CAD fit and mesh integrity. Print shrinkage, heat, panel reach, terminal
+wiring, clearances in the assembled unit, RF performance and the material process
+require physical verification. The enclosure has no assigned electrical or IP rating.

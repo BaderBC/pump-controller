@@ -1,0 +1,42 @@
+Pump controller Rev D  |  Post-route geometry check against the Rev C archive
+
+Measurement                                    Rev C            Rev D
+Carrier outline (mm)                          134 x 94         134 x 94
+Projected antenna envelope to TFT PCB (mm)        1.66            25.95
+Projected antenna envelope to USB pad (mm)       15.75            15.74
+Projected antenna envelope to BTN1 pad (mm)       9.67            17.20
+Projected antenna envelope to BTN2 pad (mm)      11.63            20.50
+C6 100 nF supply pad to module pin 2 (mm)        10.94             2.69
+C6 ground pad to reference-plane connection      13.36             1.29
+C5 10 uF supply pad to module pin 2 (mm)         14.50             6.04
+C5 ground pad to reference-plane connection      10.25             1.40
+Furnace DQ entry to D2 (mm)                      18.44             3.20
+Boiler DQ entry to D3 (mm)                       27.77             3.20
+D2 / D3 ground path to plane (mm)           15.52 / 8.40     1.30 / 1.30
+Display clock via count                              3                1
+Clock via to nearest GND connection (mm)       10–13               0.90
+Clock parallel to furnace data, gap <1.05 mm    30.89             0.00
+U2 output to module power pin (mm)               42.95            60.93
+USB A / B plug-path P–M skew (mm)             1.07 / 3.18      0.30 / 2.41
+Primary/PE to logic projected copper gap          9.45             9.45
+
+Route lengths use routed centerline in XY, with no via-barrel length.
+Distances to the antenna are measured to its nominal 18 x 6 mm projected outline.
+The 6 mm assumed metal head at H3 remains 4.31 mm from live copper. Use all-nylon
+hardware at H3 and an insulating enclosure. H1 moved to (38.20, 15.70) mm.
+The 0.90 mm gap between USB body and TFT board is nominal. Check the purchased TFT,
+USB plug and actual housing. Reserve at least 15 mm around the antenna for metal and wiring.
+The C6 supply uses one via through the carrier. The longer regulator trunk is 0.65 mm
+wide. Its nominal 20 C copper resistance is about 46 mOhm, excluding vias and contacts.
+Each sensor DQ terminal has one routed exit directly into its clamp. Both the series
+resistor and pull-up then branch from the clamp pad. Each clamp has its own ground via.
+The display clock is 124.29 mm long and has a ground return within 1.45 mm at J9.
+Check 10 MHz clock waveform with the actual panel. The copper check compares parallel
+segments on the same outer layer and does not predict induced voltage.
+USB data routes reference the adjacent inner GND layer. Both change layer at the
+connector and module ends. Confirm 90 ohm differential impedance with the fabricator.
+Pad-net assignments and all primary and PE track widths, layers and coordinates match
+Rev C. The mains tracks are 2.30 mm, with 3.80 mm PE traces on both faces.
+Physical motor switching, EMC, temperature, protective-earth and RF tests remain open.
+
+PCB SHA-256: 6c8f0aae7e62bc3c0d0cbe0220b963859a49ae122bee7b81609d169950e75901

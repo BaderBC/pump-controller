@@ -1,0 +1,7 @@
+(version 1)
+(rule "Mains to logic - 8 mm surface copper"
+ (condition "((A.hasNetclass('Mains') || A.hasNetclass('Earth')) && !(B.hasNetclass('Mains') || B.hasNetclass('Earth')) && B.NetName != '' ) || ((B.hasNetclass('Mains') || B.hasNetclass('Earth')) && !(A.hasNetclass('Mains') || A.hasNetclass('Earth')) && A.NetName != '')")
+ (constraint clearance (min 8mm)))
+(rule "Separated mains conductors"
+ (condition "(A.hasNetclass('Mains') || A.hasNetclass('Earth')) && (B.hasNetclass('Mains') || B.hasNetclass('Earth'))")
+ (constraint clearance (min 2mm)))
