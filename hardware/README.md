@@ -12,7 +12,8 @@ PCB (KiCad 9) and 3D-printed enclosure for the ESP32-S3 pump controller.
 
 - One pump (P1). Only K1, J1, J2, J7, J8 are fitted. Not fitted: K2–K4, J3–J5, Q5–Q7, D5–D7, D9–D11, R24–R26, D1.
 - PCB: JLCPCB, 4 layers, 134 × 94 mm, 1.6 mm, 5 pcs, hand-soldered. Ten small parts are on the underside, so solder those first.
-- DRC was re-run in KiCad 9.0.9 with 0 errors, 0 unconnected items, and schematic parity OK. The Gerbers and drill files in `fabrication-Rev-D.zip` match the board file.
+- The 12 thermal vias in the ESP32 ground pad were widened from 0.2 mm to 0.3 mm drill. At JLCPCB, 0.2 mm holes add about $39 (high-precision via option and mandatory Kelvin test).
+- DRC was re-run in KiCad 9.0.9 with 0 errors, 0 unconnected items, and schematic parity OK. `fabrication-Rev-D.zip` was regenerated from this board file.
 
 ## Changes from the design BOM
 
