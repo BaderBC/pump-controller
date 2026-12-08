@@ -1,0 +1,50 @@
+Supplier,Order code,Qty bought,Reference,Description,Note
+TME,IRM-10-5,1,PS1,Mean Well 230 VAC to 5 V 10 W supply,
+TME,TSR1-2433,1,U2,TRACO 3.3 V 1 A switching regulator,
+TME,RM85-2011-35-1005,1,K1,Relpol 16 A relay 5 V coil,K2-K4 not fitted (one pump)
+TME,0031.8201,1,F1,Schurter OGN 5x20 fuse holder,
+TME,0853.0551,1,F1 cover,Schurter OGN holder cover,
+TME,0001.2509,2,F1 cartridge,Fuse T3.15 A 250 V 5x20,1 + spare
+TME,DG300-7.5-3P11,5,"J1, J2, J7, J8",Degson DG300-7.5-03P-11 3-pole 7.5 mm terminal,Replaces DG365-7.5. Same pitch; 1.0 mm pins in 1.4 mm holes; wire entries face the board edge. J3-J5 not fitted. Use ferrules on probe wires thinner than 22 AWG
+TME,ESP32S3-WRM1-16R8,1,U1,ESP32-S3-WROOM-1-N16R8,Replaces N8. GPIO35-37 unused so octal PSRAM is fine. Rated 65 C ambient
+TME,USB4105-GF-A,1,J6,GCT USB-C receptacle,
+TME,KMR221GLFS,2,"SW1, SW2",C&K KMR2 tact switch (RESET / BOOT),
+TME,SN74HC04DR,1,U3,Hex inverter SOIC-14,
+TME,AO3401A,1,Q1,P-MOSFET backlight switch,
+TME,SI2302DDS-T1-GE3,2,"Q3, Q4",N-MOSFET relay and LED drivers,Replaces AO3400A. Q5-Q7 not fitted
+TME,1N5819HW-7-F,1,D4,Relay flyback Schottky SOD-123,D5-D7 not fitted
+TME,PESD5V0S1BA.115,2,"D2, D3",Probe-line ESD diode SOD-323 (bottom side),Replaces PESD3V3S1BA
+TME,KP-2012SGC,1,D8,Green LED 0805,D9-D11 not fitted
+TME,RC0805FR-0710K,10,"R1, R2, R14, R17, R19, R20, R21, R22, R27",10 k 0805,Keep R20-R22 fitted
+TME,RC0805FR-07100K,10,"R13, R18",100 k 0805,
+TME,RC0805FR-075K1,10,"R3, R4",5.1 k 0805,
+TME,RC0805FR-074K7,10,"R9, R11",4.7 k 0805 (bottom side),
+TME,RC0805FR-076K8,10,R23,6.8 k 0805,R24-R26 not fitted
+TME,RC0805FR-07220K,10,R7,220 k 0805,
+TME,RC0805FR-07330K,10,R8,330 k 0805,
+TME,RC0805FR-0747R,10,"R10, R12",47 R 0805 (bottom side),
+TME,RC0805FR-0722R,10,"R5, R6",22 R 0805 (bottom side),
+TME,CL31B106KPHNNNE,3,"C1, C5, C13",10 uF 1206,Replaces GRM31CR71A106KA01L. C5 bottom side
+TME,CL31A226MOCLNNC,2,"C2, C3",22 uF 1206,Replaces GRM31CR61A226KE19L
+TME,GRM21BR71H104KA01L,5,"C6, C8, C12",100 nF 0805,C6 bottom side
+TME,GRM21BR71C105KA01L,2,C7,1 uF 0805,
+TME,EEUFR1A101,1,C4,100 uF 10 V radial 5 mm / 2 mm pitch,
+TME,PS33BBK,2,Lid buttons,Ninigi PBS-33B momentary push button,Wired to J10 / J12
+TME,SKINTOP-16X1.5G,2,Enclosure,LAPP M16 cable gland (mains in + pump),
+TME,SKINTOP-12X1.5G,2,Enclosure,LAPP M12 cable gland (probe cables),
+TME,BLK-M16,5,Enclosure,M16 blanking plug,3 needed (unused pump ports)
+TME,SKINDICHT-SM-M16,5,Enclosure,LAPP M16 brass locknut,
+TME,SKINTOP-N12B,5,Enclosure,M12 locknut,2 needed
+TME,DR8G201M3X8,10,H1-H4,M3x8 pan head nylon screw (PCB to base),
+TME,DR8G201M3X12,10,H5-H8,M3x12 pan head nylon screw (display),
+TME,DR185RDM3X06,10,H5-H8,6 mm M3 nylon spacer (display),
+TME,ESS-10179642,10,H5-H8,M3 nylon nut (display),
+TME,DR8G207M3X10,10,Enclosure,M3x10 countersunk nylon screw (terminal guard),
+TME,DR8G207M4X12,10,Enclosure,M4x12 countersunk nylon screw (lid),
+Allegro (msalamon),TFT 2.4in ILI9341 SPI no touch,1,J9,2.4 in 240x320 SPI display,Clip the 4-pin SD header if fitted
+Allegro (msalamon),Goldpin 1x40 2.54 mm,1,"JP1, JP2, J10, J12",Pin header cut to size,
+Allegro (msalamon),Jumper 2.54 mm,1,"JP1, JP2",Shunts,
+Allegro (msalamon),Dupont F-F wires,1,J10 / J12 harness,Lid button wiring,
+Own stock,DS18B20 probes,2,"J7, J8",Furnace and boiler probes,
+JLCPCB,fabrication-Rev-D.zip,5,PCB,4-layer 134 x 94 mm 1.6 mm FR-4,
+Not fitted,TPD2E2U06DCKR,0,D1,USB ESD array,Not available; USB is a service port only

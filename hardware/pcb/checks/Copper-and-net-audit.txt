@@ -1,0 +1,8 @@
+Minimum projected separation of primary/PE copper from secondary copper across the layer stack: 9.45 mm.
+All four fused common/NO outputs, neutral and PE conductors, coil flyback paths, LED branches and the shared enable match the terminal and GPIO tables.
+Both USB data paths use matched layer transitions at the connector and at the module. Ground vias couple the adjacent reference planes.
+Schematic pin map agrees with the SPI interface, backlight transistor and gate bias, off-state discharge, both enclosure button headers, RESET and BOOT switches, two 4.7 kΩ probe pull-ups, isolated supply and seven identical terminal blocks.
+Display hole centers are 67.26 x 36.72 mm; their offsets to J9 pin 1 match the MSP2401 front drawing rotated for landscape.
+Matched KMR221GLFS RESET and BOOT switches on PCB. J10 and J12 are separate 2-pin lid headers, each with a signal input and GND.
+Verified copper pad numbers, nets and through-hole header footprints on the final PCB.
+Verified SN74HC04 supply, grounded unused inputs and four gate mappings against the TI pin table; both lid inputs have independent 10 kΩ pull-ups.

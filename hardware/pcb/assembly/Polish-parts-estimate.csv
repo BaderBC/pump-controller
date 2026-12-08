@@ -1,0 +1,15 @@
+﻿Item,Qty,Unit low PLN gross,Unit high PLN gross,Line low PLN gross,Line high PLN gross,Basis,Link
+Relpol RM85-2011-35-1005,4,7.98,7.98,31.92,31.92,TME,https://www.tme.eu/pl/details/rm85-2011-35-1005/przekazniki-elektromagn-miniaturowe/relpol/
+Degson DG365-7.5/3,7,1.80,1.80,12.60,12.60,AVT,https://sklep.avt.pl/pl/products/zlacze-srubowe-do-druku-dg365-3-pola-raster-7-5-mm-wysokosc-12-7-mm-degson-176154.html
+Mean Well IRM-10-5,1,36.97,36.97,36.97,36.97,TME,https://www.tme.eu/pl/details/irm-10-5/przetwornice-ac-dc-na-pcb/mean-well/
+TRACO TSR 1-2433,1,25.86,25.86,25.86,25.86,TME,https://www.tme.eu/pl/details/tsr1-2433/przetwornice-dc-dc/traco-power/tsr-1-2433/
+Espressif ESP32-S3-WROOM-1-N8,1,25.44,25.44,25.44,25.44,TME,https://www.tme.eu/pl/details/esp32s3-wrm1-8/moduly-iot-wifi-bluetooth/espressif/esp32-s3-wroom-1-n8/
+Schurter 0031.8201,1,3.60,3.60,3.60,3.60,TME,https://www.tme.eu/pl/details/0031.8201/gniazda-bezpiecznikowe-pcb/schurter/
+Schurter 0853.0551,1,4.06,4.06,4.06,4.06,TME,https://www.tme.eu/pl/details/0853.0551/gniazda-bezpiecznikowe-pcb/schurter/
+Schurter 0001.2509,1,3.41,3.41,3.41,3.41,TME,https://www.tme.eu/pl/details/0001.2509/bezpieczniki-5x20mm-zwloczne/schurter/
+"2.4 inch 320x240 SPI TFT, TFT_24_ILI9341",1,33.79,33.79,33.79,33.79,msalamon,https://sklep.msalamon.pl/produkt/wyswietlacz-tft-lcd-24%E2%80%B3-240x320px-z-czytnikiem-sd-spi-ili9341/
+"Small board parts, jumper hardware and first lid button/harness",1,30,45,30,45,Budget allowance; see exact parts in BOM.csv,
+Second lid button and two-wire harness,1,3,10,3,10,Budget allowance,
+Display spacers and nylon hardware,1,3,8,3,8,Budget allowance,
+DS18B20 cable probes (reuse),2,0,0,0,0,Reuse,
+Electronics total,,,,213.65,240.65,"Excludes carrier PCB, shipping, surplus pack quantities, enclosure and cable glands",

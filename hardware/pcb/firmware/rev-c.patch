@@ -1,0 +1,311 @@
+diff --git a/platformio.ini b/platformio.ini
+index de3debf..346e980 100644
+--- a/platformio.ini
++++ b/platformio.ini
+@@ -22,3 +22,29 @@ lib_deps =
+ 	marcoschwartz/LiquidCrystal_I2C@^1.1.4
+ 	bblanchon/ArduinoJson@^7.0.0
+ 	asjdf/WebSerialLite
++
++[env:pump_controller_rev_c]
++extends = env:esp32dev
++board = esp32-s3-devkitc-1
++board_build.flash_mode = dio
++board_upload.flash_size = 8MB
++board_build.partitions = default_8MB.csv
++build_flags =
++    -D PUMP_CONTROLLER_REV_C=1
++    -D ARDUINO_USB_MODE=1
++    -D ARDUINO_USB_CDC_ON_BOOT=1
++    -D USER_SETUP_LOADED
++    -D ILI9341_DRIVER
++    -D TFT_MOSI=8
++    -D TFT_SCLK=9
++    -D TFT_CS=10
++    -D TFT_DC=11
++    -D TFT_RST=12
++    -D TFT_MISO=-1
++    -D LOAD_GLCD
++    -D LOAD_FONT2
++    -D LOAD_FONT4
++    -D SPI_FREQUENCY=10000000
++lib_deps =
++    ${env:esp32dev.lib_deps}
++    bodmer/TFT_eSPI@2.5.43
+diff --git a/src/lcd.cpp b/src/lcd.cpp
+index 0f5035e..2ca8c9a 100644
+--- a/src/lcd.cpp
++++ b/src/lcd.cpp
+@@ -1,4 +1,7 @@
+ #include <Arduino.h>
++#ifdef PUMP_CONTROLLER_REV_C
++#include "pump_board_rev_c.hpp"
++#endif
+ #include <LiquidCrystal_I2C.h>
+ 
+ #include "./state.hpp"
+@@ -12,6 +15,61 @@ float oldFurnaceTemperatureC = -1;
+ float oldBoilerTemperatureC = -1;
+ bool oldRelayState = false;
+ 
++#ifdef PUMP_CONTROLLER_REV_C
++#include <TFT_eSPI.h>
++#include <freertos/semphr.h>
++
++namespace {
++TFT_eSPI panel;
++SemaphoreHandle_t displayLock;
++constexpr uint8_t BacklightGate = 13;
++void drawReading(float value, int y) {
++    panel.fillRect(140, y, 172, 43, TFT_BLACK);
++    panel.setTextColor(TFT_WHITE, TFT_BLACK);
++    panel.setCursor(140, y, 4);
++    if (isfinite(value) && value >= -55.0f && value <= 125.0f) {
++        panel.printf("%.1f C", value);
++    } else {
++        panel.print("--.- C");
++    }
++}
++}
++
++void beginPanel() {
++    digitalWrite(BacklightGate, HIGH);
++    pinMode(BacklightGate, OUTPUT);
++    displayLock = xSemaphoreCreateMutex();
++    panel.init();
++    panel.setRotation(1);
++    lcdPrint(true);
++}
++
++void lcdPrint(bool forceReprint) {
++    if (!displayLock || xSemaphoreTake(displayLock, pdMS_TO_TICKS(150)) != pdTRUE) return;
++    const float furnace = furnaceTemperatureC;
++    const float boiler = boilerTemperatureC;
++    const bool running = isRelayOn;
++    if (forceReprint) {
++        panel.fillScreen(TFT_BLACK);
++        panel.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
++        panel.drawString("Piec", 14, 24, 4);
++        panel.drawString("Bojler", 14, 93, 4);
++        panel.drawFastHLine(12, 157, 296, TFT_DARKGREY);
++        panel.drawString("Pompa 1", 14, 180, 4);
++    }
++    if (forceReprint || furnace != oldFurnaceTemperatureC) drawReading(furnace, 24);
++    if (forceReprint || boiler != oldBoilerTemperatureC) drawReading(boiler, 93);
++    if (forceReprint || running != oldRelayState) {
++        panel.fillRect(140, 180, 172, 40, TFT_BLACK);
++        panel.setTextColor(running ? TFT_GREEN : TFT_LIGHTGREY, TFT_BLACK);
++        panel.drawString(running ? "ON" : "OFF", 140, 180, 4);
++    }
++    oldFurnaceTemperatureC = furnace;
++    oldBoilerTemperatureC = boiler;
++    oldRelayState = running;
++    xSemaphoreGive(displayLock);
++}
++#else
+ LiquidCrystal_I2C lcd(0x27, 16, 2);
+ 
+ void lcdPrint(bool forceReprint) {
+@@ -39,12 +97,12 @@ void lcdPrint(bool forceReprint) {
+ 
+     // update furnace temperature:
+     lcd.setCursor(8, 0);
+-    char furnaceTemperatureCString[3];
++    char furnaceTemperatureCString[16];
+     dtostrf(furnaceTemperatureC, 4, 1, furnaceTemperatureCString);
+     lcd.print(furnaceTemperatureCString);
+     // update boiler temperature:
+     lcd.setCursor(8, 1);
+-    char boilerTemperatureCString[4];
++    char boilerTemperatureCString[16];
+     dtostrf(boilerTemperatureC, 4, 1, boilerTemperatureCString);
+     lcd.print(boilerTemperatureCString);
+ 
+@@ -58,25 +116,46 @@ void lcdPrint(bool forceReprint) {
+     }
+ }
+ 
++#endif
++
+ bool isButtonPressed() {
+-    const int touchValue = touchRead(TOUCH_PIN);
++#ifdef PUMP_CONTROLLER_REV_C
++    static bool previousDown = false;
++    const bool down = digitalRead(PumpBoard::PanelButton) == LOW;
++    const bool pressed = down && !previousDown;
++    previousDown = down;
++#else
++    const bool pressed = touchRead(TOUCH_PIN) < TOUCH_THRESHOLD;
++#endif
+     // if touch detected and backlight is off:
+-    if (touchValue < TOUCH_THRESHOLD && !isBacklightOn) {
++    if (pressed && !isBacklightOn) {
++#ifdef PUMP_CONTROLLER_REV_C
++        digitalWrite(BacklightGate, LOW);
++#else
+         lcd.backlight();
++#endif
+         isBacklightOn = true;
+         backLightStartMillis = millis();
+     }
+     // if touch detected and backlight is on:
+-    else if (touchValue < TOUCH_THRESHOLD && isBacklightOn) {
++    else if (pressed && isBacklightOn) {
++#ifdef PUMP_CONTROLLER_REV_C
++        digitalWrite(BacklightGate, HIGH);
++#else
+         lcd.noBacklight();
++#endif
+         isBacklightOn = false;
+     }
+ 
+     // if backlight is on for more than 60 seconds, turn it off:
+     else if (isBacklightOn && millis() - backLightStartMillis > BACKLIGHT_TIMEOUT_MS) {
++#ifdef PUMP_CONTROLLER_REV_C
++        digitalWrite(BacklightGate, HIGH);
++#else
+         lcd.noBacklight();
++#endif
+         isBacklightOn = false;
+     }
+ 
+-    return touchValue < TOUCH_THRESHOLD;
++    return pressed;
+ }
+diff --git a/src/lcd.hpp b/src/lcd.hpp
+index b5e4ffa..6c78b28 100644
+--- a/src/lcd.hpp
++++ b/src/lcd.hpp
+@@ -1,15 +1,20 @@
+ #pragma once
+ 
++#ifndef PUMP_CONTROLLER_REV_C
+ #include <LiquidCrystal_I2C.h>
++extern LiquidCrystal_I2C lcd;
++#else
++void beginPanel();
++#endif
+ 
+ #define TOUCH_PIN T0
+ #define TOUCH_THRESHOLD 45
+ #define BACKLIGHT_TIMEOUT_MS 60000
+ 
++#ifndef PUMP_CONTROLLER_REV_C
+ #define LCD_SDA_PIN 21
+ #define LCD_SCL_PIN 22
+-
+-extern LiquidCrystal_I2C lcd;
++#endif
+ 
+ void lcdPrint(bool forceReprint);
+ bool isButtonPressed();
+\ No newline at end of file
+diff --git a/src/main.cpp b/src/main.cpp
+index a104682..bc3f886 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1,4 +1,7 @@
+ #include <Arduino.h>
++#ifdef PUMP_CONTROLLER_REV_C
++#include "pump_board_rev_c.hpp"
++#endif
+ #include <WiFi.h>
+ #include "esp_task_wdt.h"
+ 
+@@ -122,16 +125,25 @@ void setup() {
+ 
+     wifiMutex = xSemaphoreCreateMutex();
+ 
++#ifdef PUMP_CONTROLLER_REV_C
++    // Preload the idle latch before enabling the output driver.
++    digitalWrite(RELAY_PIN, HIGH);
++    PumpBoard::begin();
++#endif
+     pinMode(RELAY_PIN, OUTPUT);
+     setRelayState(false); // Disable by default
+ 
+     setupSensors();
+ 
++#ifdef PUMP_CONTROLLER_REV_C
++    beginPanel();
++#else
+     lcd.init();
+     lcd.setCursor(0, 0);
+     lcd.print("Piec:   ....C  O");
+     lcd.setCursor(0, 1);
+     lcd.print("Boiler: ....C  N");
++#endif
+ 
+     const esp_reset_reason_t restartReason = esp_reset_reason();
+     wasRestartedByWatchdog = restartReason == ESP_RST_TASK_WDT || restartReason == ESP_RST_WDT;
+diff --git a/src/ota.cpp b/src/ota.cpp
+index 4be67f1..c16d48d 100644
+--- a/src/ota.cpp
++++ b/src/ota.cpp
+@@ -1,3 +1,6 @@
++#ifdef PUMP_CONTROLLER_REV_C
++#include "pump_board_rev_c.hpp"
++#endif
+ #include <WiFi.h>
+ #include <AsyncTCP.h>
+ #include <ESPAsyncWebServer.h>
+@@ -78,6 +81,14 @@ void recvWebSerialMsg(uint8_t *data, size_t len){
+         d += char(data[i]);
+     }
+     d.trim();
++#ifdef PUMP_CONTROLLER_REV_C
++    if (d == "/leds on" || d == "/leds off") {
++        const bool enabled = d == "/leds on";
++        PumpBoard::setPumpIndicatorsEnabled(enabled);
++        WebSerial.println(enabled ? "Pump indicators enabled (JP2 required)." : "Pump indicators off.");
++        return;
++    }
++#endif
+ 
+     if (d == "/health") {
+         JsonDocument doc;
+diff --git a/src/pump_board_rev_c.hpp b/src/pump_board_rev_c.hpp
+new file mode 100644
+index 0000000..240ece9
+--- /dev/null
++++ b/src/pump_board_rev_c.hpp
+@@ -0,0 +1,21 @@
++#pragma once
++
++#include <Arduino.h>
++
++namespace PumpBoard {
++constexpr uint8_t IndicatorEnable = 15;
++constexpr uint8_t PanelButton = 16;
++constexpr uint8_t AuxiliaryPanelButton = 21;
++
++// The hardware jumper can disable every indicator independently of this pin.
++inline void setPumpIndicatorsEnabled(bool enabled) {
++    digitalWrite(IndicatorEnable, enabled ? HIGH : LOW);
++}
++inline void begin() {
++    pinMode(PanelButton, INPUT_PULLUP);
++    pinMode(AuxiliaryPanelButton, INPUT_PULLUP);
++    pinMode(IndicatorEnable, OUTPUT);
++    setPumpIndicatorsEnabled(true);
++    // P2-P4 stay as inputs. External pull-ups keep their active-low requests idle.
++}
++}
+diff --git a/src/temperature.hpp b/src/temperature.hpp
+index c4b935d..05d5e5a 100644
+--- a/src/temperature.hpp
++++ b/src/temperature.hpp
+@@ -2,8 +2,13 @@
+ 
+ #define RELAY_PIN 5
+ 
++#ifdef PUMP_CONTROLLER_REV_C
++#define THERMOMETER_FURNACE_PIN 17
++#define THERMOMETER_BOILER_PIN 18
++#else
+ #define THERMOMETER_FURNACE_PIN 18
+ #define THERMOMETER_BOILER_PIN 19
++#endif
+ 
+ #define MIN_TEMPERATURE 25
+ #define MAX_TEMPERATURE 90

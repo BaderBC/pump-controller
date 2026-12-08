@@ -1,0 +1,15 @@
+Independent Gerber and Excellon parsing. Values below count parsed drawing or drill objects. The bottom paste contains 20 apertures for 10 two-pad SMD parts. Bottom legend carries probe pin labels.
+PumpController-B_Cu.gbl: 495
+PumpController-B_Mask.gbs: 122
+PumpController-B_Paste.gbp: 20
+PumpController-B_Silkscreen.gbo: 467
+PumpController-Edge_Cuts.gm1: 4
+PumpController-F_Cu.gtl: 910
+PumpController-F_Mask.gts: 285
+PumpController-F_Paste.gtp: 180
+PumpController-F_Silkscreen.gto: 2455
+PumpController-In1_Cu.g1: 236
+PumpController-In2_Cu.g2: 236
+PumpController-NPTH.drl: 11
+PumpController-PTH.drl: 235
+Outline centerline: 134.00 x 94.00 mm. Copper layers: 4.
