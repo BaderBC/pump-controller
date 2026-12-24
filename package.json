@@ -1,0 +1,46 @@
+{
+  "name": "boiler",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "scripts": {
+    "build": "tsc --noEmit && vite build apps/dashboard",
+    "migrate": "wrangler d1 migrations apply boiler --local",
+    "dev": "node scripts/local.mjs && pnpm build && pnpm migrate && wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "test": "vitest run",
+    "simulate": "node scripts/simulate.mjs",
+    "test:browser": "pnpm build && node scripts/check-local.mjs",
+    "sign": "node scripts/sign.mjs",
+    "dev:test": "wrangler dev --local --ip 127.0.0.1 --port 8793 --inspector-port 9253 --persist-to .local/test-wrangler --var ORIGIN:http://localhost:8793",
+    "deploy:prod": "node scripts/production-secrets.mjs && pnpm build && pnpm exec wrangler d1 migrations apply boiler-prod --config wrangler.prod.jsonc --remote && pnpm exec wrangler deploy --config wrangler.prod.jsonc --secrets-file .local/production.env"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "1.7.31",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "better-auth": "1.7.31",
+    "drizzle-orm": "0.45.2",
+    "hono": "^5.0.5",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.5",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -28,7 +28,7 @@ PCB (KiCad 9) and 3D-printed enclosure for the ESP32-S3 pump controller.
 
 ## Firmware
 
-`pcb/firmware/rev-c.patch` adds this board's pin map (TFT on GPIO8–12) as a PlatformIO env. It was written against an older firmware and does not apply to current `master`, so port it by hand.
+The Rev D application is in [firmware](../firmware). See the [build and bench guide](../README.md). The application includes the USB diagnostic console.
 
 ## Safety
 

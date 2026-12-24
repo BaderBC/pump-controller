@@ -1,5 +1,20 @@
-.pio
-.idea
-
-# Local credentials (see src/secrets.example.hpp)
-src/secrets.hpp
+target/
+.embuild/
+.idea/
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+/data/
+*.pem
+*.key
+node_modules/
+.wrangler/
+.dev.vars*
+dist/
+.local/
+*.bin
+*.ota
+.DS_Store
+config.csv

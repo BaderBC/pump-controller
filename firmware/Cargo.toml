@@ -1,0 +1,38 @@
+[package]
+name = "pump-firmware"
+version = "2.2.0"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+pump-control = { path = "../control" }
+pump-panel = { path = "../panel" }
+anyhow = "1"
+# esp-idf-sys 0.39 checks flock, removed for ESP-IDF in libc 0.2.192.
+libc = "=0.2.191"
+esp-idf-svc = "0.54.2"
+embedded-graphics = "0.8"
+mipidsi = "0.10"
+serde_json = "1"
+sha2 = "0.10"
+ed25519-dalek = { version = "2", default-features = false }
+hex = "0.4"
+
+[build-dependencies]
+embuild = { version = "0.33", features = ["espidf"] }
+
+[package.metadata.esp-idf-sys]
+esp_idf_version = "v5.5.5"
+
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/onewire_bus", version = "1.1.1" }
+
+[profile.release]
+opt-level = "s"
+debug = 1
+
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/esp_websocket_client", version = "1.5.0" }
+
+[features]
+local-bench = []

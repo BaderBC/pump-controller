@@ -1,0 +1,65 @@
+{
+  "name": "boiler",
+  "main": "apps/worker/src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "apps/dashboard/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ws/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "boiler-prod",
+      "database_id": "577dc2af-cee0-49d8-9f65-d62ed70f9184",
+      "migrations_dir": "apps/worker/migrations",
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "HUB",
+        "class_name": "DeviceHub",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DeviceHub"],
+    },
+  ],
+  "triggers": {
+    "crons": ["17 2 * * *"],
+  },
+  "routes": [
+    {
+      "pattern": "boiler.bstrama.com/*",
+      "zone_name": "bstrama.com",
+    },
+  ],
+  "vars": {
+    "ORIGIN": "https://boiler.bstrama.com",
+  },
+  "ratelimits": [
+    {
+      "name": "API_LIMIT",
+      "namespace_id": "772911",
+      "simple": {
+        "limit": 120,
+        "period": 60,
+      },
+    },
+    {
+      "name": "AUTH_LIMIT",
+      "namespace_id": "772912",
+      "simple": {
+        "limit": 20,
+        "period": 60,
+      },
+    },
+  ],
+}

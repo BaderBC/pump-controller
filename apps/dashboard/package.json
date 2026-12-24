@@ -1,0 +1,8 @@
+{
+  "name": "@boiler/dashboard",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@boiler/protocol": "workspace:*"
+  }
+}

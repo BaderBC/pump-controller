@@ -2,7 +2,7 @@
 
 A 134 × 94 mm four-layer PCB for the IBO OHI 25-60/180 circulator shown on the pump nameplate (230 V, 50 Hz, 46/63/93 W). One mains feed supplies the controller and four individually switched outputs. The supplied firmware runs P1. Hardware pull-ups hold P2–P4 idle. The 2.4-inch display solders to the PCB and is viewed through the lid. Two normally open momentary buttons mount in the lid. BOOT and RESET are identical KMR221GLFS switches on the PCB.
 
-**Prototype design.** An electrical engineer familiar with 230 V motor controls should review the assembled unit, its enclosure, the protective-earth path and protection coordination before mains use. No physical prototype has been tested. Keep the heating system’s independent overtemperature and other safety controls in service.
+**Prototype design.** An electrical engineer familiar with 230 V motor controls should review the assembled unit, its enclosure, the protective-earth path and protection coordination before mains use. Only USB bench tests have been performed on the first assembly. Keep the heating system’s independent overtemperature and other safety controls in service.
 
 ## Size and layout
 
@@ -24,9 +24,9 @@ Open `PumpController.kicad_pro` in KiCad 9 with the standard footprint libraries
 |---|---|
 | `review/` | Five-sheet schematic PDF, labeled board guide, three assembly renders and a full-scale A4 TFT fit template |
 | `assembly/` | Parts list, Polish gross cost estimate and SMD placement in mm |
-| `checks/` | KiCad ERC, DRC with schematic parity, independent copper and net checks, fabrication-file readback and firmware build record |
+| `checks/` | KiCad ERC, DRC with schematic parity, independent copper and net checks, and fabrication-file readback |
 | `fabrication-Rev-D.zip` | Four copper layers, solder mask, paste, legend, board outline, plated and non-plated drills, Gerber job file |
-| `firmware/rev-c.patch` | PlatformIO target for this board and the repository commit given below |
+| [Rust firmware](../../firmware) | Rev D application for ESP32-S3-WROOM-1-N16R8 |
 
 ## Wiring and controls
 
@@ -42,7 +42,7 @@ The seven green screw terminals are identical fixed three-pole Degson DG365-7.5 
 
 Each three-wire DS18B20 has a separate 4.7 kΩ pull-up, a 47 Ω series resistor and an ESD suppressor. Check probe wire colors and conductor cross-section against the actual probe and terminal. The terminal datasheet lists AWG 22–14. For thinner probe leads use a gauge-matched insulated splice to an accepted pigtail, or a suitable terminal variant after footprint review. Keep sensor and button wiring in a separate enclosure wiring area from the mains harness.
 
-Connect one normally open dry-contact lid button to each two-pin header. Each square pad is pin 1 (signal); pin 2 is logic GND. J10 uses GPIO16 to toggle the TFT backlight, with a 60-second timeout. J12 uses GPIO21 and its own 10 kΩ pull-up. The supplied firmware configures J12 as an input and leaves its application action unassigned. RESET (SW1) and BOOT (SW2) are the only switches soldered to the carrier. The console commands `/leds on` and `/leds off` control the four dim pump indicators through GPIO15. JP2 must be fitted for them to illuminate. Removing JP2 keeps them dark across power cycles. A lit indicator reports a channel command; motor operation would require feedback. Each LED has a 6.8 kΩ series resistor.
+Connect one normally open dry-contact lid button to each two-pin header. Each square pad is pin 1 (signal); pin 2 is logic GND. J10 uses GPIO16 to toggle the TFT backlight, with a 60-second timeout. J12 uses GPIO21 and its own 10 kΩ pull-up. The left sun button connects to J10. The right menu button connects to J12 and cycles the three display pages. A physical six-cycle J12 hold authorizes a separate restart command during USB service with P1 inactive. RESET (SW1) and BOOT (SW2) are the only switches soldered to the carrier. The Rust application enables the dim pump indicators through GPIO15. JP2 must be fitted for them to illuminate. Removing JP2 keeps them dark across power cycles. A lit indicator reports a channel command; motor operation would require feedback. Each LED has a 6.8 kΩ series resistor.
 
 ## Display and enclosure fit
 
@@ -71,14 +71,7 @@ Nominal board stack is 1.60 mm FR-4 with 35 µm copper on four layers. The prima
 
 ## Firmware
 
-Rev D uses the same electrical netlist and the existing Rev C firmware target. Apply the patch to [BaderBC/pump-controller](https://github.com/BaderBC/pump-controller) at commit `57b597fa1830cd32d960a80ca924b515de23b70a`.
-
-```sh
-git apply /path/to/rev-c.patch
-pio run -e pump_controller_rev_c
-```
-
-The patch adapts the operator interface and board pins. Existing P1 temperature thresholds, hysteresis and relay polarity are retained. The S3 target builds with Espressif32 6.7.0 and TFT_eSPI 2.5.43. The SPI panel shows both temperatures and P1 status in landscape. The firmware can set all indicators with `PumpBoard::setPumpIndicatorsEnabled(bool)`.
+See the [Rust build guide](../../README.md) for the application, USB diagnostics and update procedure.
 
 | Signal | GPIO |
 |---|---|

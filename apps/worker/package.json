@@ -1,0 +1,8 @@
+{
+  "name": "@boiler/worker",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@boiler/protocol": "workspace:*"
+  }
+}
